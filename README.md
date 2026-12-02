@@ -1,6 +1,6 @@
 # Stundenwerk
 
-Angebot, Einsatz, Stunden und Rechnung in einem Ablauf – für kleine Handwerks- und Außendienstbetriebe in DACH. Mitarbeiter und Kunden nutzen nur WhatsApp, das Büro eine Web-Ansicht.
+Preisbaukasten, Planung, Einsatz, Stunden und Rechnung in einem Ablauf – für kleine Handwerks- und Außendienstbetriebe in DACH. Mitarbeiter und Kunden nutzen nur WhatsApp, das Büro eine Web-Ansicht.
 
 > Arbeitsname. Dieses Repository enthält einen klickbaren Prototyp für Kundengespräche, noch keine echte Software.
 

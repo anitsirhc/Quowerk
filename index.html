@@ -12,11 +12,12 @@
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
 [hidden]{display:none!important}
-/* Layout: Demo-Leiste oben; links das Handy (Mitarbeiter / Kunde), rechts die Büro-Ansicht des Auftrags. */
+/* Layout: Demo-Leiste oben; links das Handy (Piotr / Ahmet / Kundin), rechts das Büro mit drei Ansichten: Auftrag, Preisbaukasten, Planung. */
 :root{
   --bg:#EEF0EC; --surface:#FFFFFF; --surface-2:#F6F7F4; --ink:#1B2220; --muted:#5C6661; --line:#D6DBD5;
   --accent:#F0A500; --accent-ink:#1B2220; --accent-soft:#FCEFCF;
   --ok:#2B7A4B; --ok-soft:#DDF0E3; --info:#2A5C8A; --info-soft:#DDE8F3; --warn:#9A5B00; --warn-soft:#F8E8CC;
+  --j4:#6E4A9E; --j4-soft:#ECE4F5;
   --chat-bg:#E4E1D8; --bubble-in:#FFFFFF; --bubble-out:#D7EDD2; --phone:#1B2220;
   --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -26,11 +27,13 @@ body{margin:0}
   --bg:#111513; --surface:#1A1F1D; --surface-2:#151A18; --ink:#E7ECE8; --muted:#9AA49F; --line:#2C3431;
   --accent:#F4B53A; --accent-ink:#141816; --accent-soft:#3A2E12;
   --ok:#62C48A; --ok-soft:#173826; --info:#7FB0E0; --info-soft:#1A2C3F; --warn:#E5A64A; --warn-soft:#3A2A12;
+  --j4:#BFA2E6; --j4-soft:#2A2140;
   --chat-bg:#0E1211; --bubble-in:#222927; --bubble-out:#1E3D2B; --phone:#000000; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111513; --surface:#1A1F1D; --surface-2:#151A18; --ink:#E7ECE8; --muted:#9AA49F; --line:#2C3431;
   --accent:#F4B53A; --accent-ink:#141816; --accent-soft:#3A2E12;
   --ok:#62C48A; --ok-soft:#173826; --info:#7FB0E0; --info-soft:#1A2C3F; --warn:#E5A64A; --warn-soft:#3A2A12;
+  --j4:#BFA2E6; --j4-soft:#2A2140;
   --chat-bg:#0E1211; --bubble-in:#222927; --bubble-out:#1E3D2B; --phone:#000000; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -42,25 +45,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 
-/* Kopf */
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:34px;height:34px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:15px}
 .brand h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
 .brand p{margin:0;color:var(--muted);font-size:13px}
 
-/* Demo-Leiste */
 .guide{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .guide .stepno{font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap}
 .guide .who{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--warn);white-space:nowrap}
 .guide .hint{flex:1;min-width:220px;font-weight:500}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:500}
 .btn:hover{background:var(--surface-2)}
+.btn:disabled{opacity:.5;cursor:default}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.primary:hover{filter:brightness(1.05)}
 .btn.pulse{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 0%,transparent)}}
-@media (prefers-reduced-motion:reduce){.btn.pulse,.bubble-btn.live{animation:none}}
+@media (prefers-reduced-motion:reduce){.btn.pulse,.bubble-btn.live,.chip.live{animation:none}}
 
 .grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -68,10 +70,11 @@ button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 /* Handy */
 .phonecol{display:flex;flex-direction:column;gap:10px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (max-width:960px){.phonecol{position:static;max-width:400px;width:100%;margin:0 auto}}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
-.seg button{border:0;background:transparent;border-radius:7px;padding:7px 8px;font-weight:500;position:relative;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:6px 6px;font-weight:600;position:relative;color:var(--muted);line-height:1.2}
+.seg button small{display:block;font-weight:400;font-size:11px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.seg .dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.seg .dot{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .phone{background:var(--phone);border-radius:34px;padding:10px;box-shadow:0 18px 40px -20px rgba(0,0,0,.45)}
 .screen{border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:640px;max-height:78vh;background:var(--chat-bg);position:relative}
 .chathead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -80,7 +83,7 @@ button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 .chathead span{font-size:12px;color:var(--muted)}
 .msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px;
   background-image:radial-gradient(color-mix(in srgb,var(--ink) 7%,transparent) 1px,transparent 1px);background-size:14px 14px}
-.daysep{align-self:center;font-size:11px;background:var(--surface);color:var(--muted);padding:3px 10px;border-radius:7px;margin:6px 0}
+.daysep{align-self:center;font-size:11px;background:var(--surface);color:var(--muted);padding:3px 10px;border-radius:7px;margin:6px 0;text-align:center}
 .msg{max-width:84%;display:flex;flex-direction:column}
 .msg.bot{align-self:flex-start}
 .msg.me{align-self:flex-end}
@@ -109,19 +112,22 @@ button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 .composer{background:var(--surface);border-top:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:7px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--accent);background:var(--accent-soft);border-radius:99px;padding:6px 11px;font-weight:600;font-size:13px}
+.chip.quiet{border-color:var(--line);background:var(--surface-2)}
 .chip.live{animation:pulse 1.6s ease-in-out infinite}
 .fakeinput{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:13px;background:var(--surface-2)}
 .sheet{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
 .sheet-in{background:var(--surface);width:100%;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px}
-.sheet-in h3{font-size:16px}
 .sheet-in .amount{font-family:var(--f-mono);font-size:22px;font-weight:500}
 .payopt{display:flex;justify-content:space-between;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:11px 12px}
 .payopt small{display:block;color:var(--muted)}
-.giro{width:44px;height:44px;flex:none;background:
-  conic-gradient(var(--ink) 0 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/11px 11px;border:3px solid var(--surface);outline:1px solid var(--line)}
+.giro{width:44px;height:44px;flex:none;background:conic-gradient(var(--ink) 0 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/11px 11px;border:3px solid var(--surface);outline:1px solid var(--line)}
 
 /* Büro */
 .office{display:flex;flex-direction:column;gap:14px;min-width:0}
+.views{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line)}
+.views button{border:0;background:none;padding:9px 12px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;position:relative}
+.views button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.views .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
 .jobhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start}
 .crumb{font-size:12px;color:var(--muted)}
 .jobhead h2{font-size:24px;font-weight:800;letter-spacing:-.01em}
@@ -133,6 +139,7 @@ button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 @media (max-width:620px){.pipe{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .card.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.card.alert{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
 .cardhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .cardhead h3{font-size:16px;font-weight:600}
 .cardhead .sub{font-size:12px;color:var(--muted);font-family:var(--f-mono)}
@@ -162,14 +169,60 @@ tfoot tr.sum td{font-weight:600;font-size:14px;border-top:1px solid var(--ink)}
 .person .pill{margin-left:auto}
 .bar{height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .6s ease}
+.bar i.warn{background:var(--warn)}
 .barrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:5px;gap:8px;flex-wrap:wrap}
 .badges{display:flex;flex-wrap:wrap;gap:6px}
-.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
 .log li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px}
 .log time{font-family:var(--f-mono);color:var(--muted);font-size:11.5px}
-.empty{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);font-size:13px;margin:0}
+
+/* Preisbaukasten */
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filter{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 10px;font-family:var(--f-mono);font-size:12px}
+.filter[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.blocks{display:flex;flex-direction:column;gap:6px}
+.block{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2)}
+.block.on{background:var(--surface);border-color:color-mix(in srgb,var(--accent) 70%,var(--line))}
+.block b{display:block;font-weight:600}
+.block small{color:var(--muted);font-size:12px}
+.block .learned{color:var(--ok);font-weight:600}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;line-height:1}
+.stepper button:disabled{opacity:.4;cursor:default}
+.stepper .num{min-width:30px;text-align:center;font-weight:500}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:13px}
+.kv .r{text-align:right}
+.kv .big{font-size:18px;font-weight:600}
+.kv .sep{grid-column:1/-1;border-top:1px solid var(--line);margin:2px 0}
+
+/* Planung */
+.board{min-width:640px}
+.board th.today{color:var(--ink)}
+.board td{padding:4px;border-bottom:1px solid var(--line)}
+.board td.who{padding:8px;white-space:nowrap}
+.board td.who b{display:block}
+.board td.who small{color:var(--muted)}
+.cell{border-radius:7px;padding:6px 8px;font-size:12px;font-weight:600;min-height:40px;display:flex;align-items:center;line-height:1.25}
+.j-kt{background:var(--info-soft);color:var(--info)}
+.j-mu{background:var(--accent-soft);color:var(--warn)}
+.j-be{background:var(--ok-soft);color:var(--ok)}
+.j-sc{background:var(--j4-soft);color:var(--j4)}
+.j-hv{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.c-sick{background:repeating-linear-gradient(45deg,var(--warn-soft) 0 6px,transparent 6px 12px);color:var(--warn);border:1px solid var(--warn)}
+.c-free{border:1px dashed var(--line);color:var(--muted);font-weight:500}
+.c-off{background:var(--surface-2);color:var(--muted);font-weight:500}
+.c-new{outline:2px solid var(--accent);outline-offset:-2px}
+.option{display:flex;gap:12px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px;flex-wrap:wrap}
+.option.rec{border-color:var(--ok)}
+.option > div{min-width:0;flex:1 1 260px}
+.option b{display:block}
+.checks{list-style:none;padding:0;margin:4px 0 0;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend .cell{min-height:0;padding:3px 8px;font-size:11.5px}
+
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:13px;max-width:min(440px,calc(100vw - 32px));z-index:20}
 .foot{color:var(--muted);font-size:12px;max-width:72ch}
 </style>
@@ -182,7 +235,7 @@ tfoot tr.sum td{font-weight:600;font-size:14px;border-top:1px solid var(--ink)}
       <div class="logo">SW</div>
       <div>
         <h1>Stundenwerk</h1>
-        <p>Klickbarer Prototyp: Angebot, Einsatz per WhatsApp, Stunden, Rechnung</p>
+        <p>Klickbarer Prototyp: Preise, Planung, Einsatz per WhatsApp, Stunden, Rechnung</p>
       </div>
     </div>
     <button class="btn" data-action="reset">Demo neu starten</button>
@@ -193,38 +246,45 @@ tfoot tr.sum td{font-weight:600;font-size:14px;border-top:1px solid var(--ink)}
   <div class="grid">
     <div class="phonecol">
       <div class="seg" role="group" aria-label="Welches Handy zeigen">
-        <button id="tab-worker" data-tab="worker">Mitarbeiter · Piotr</button>
-        <button id="tab-customer" data-tab="customer">Kundin · Fr. Müller</button>
+        <button id="tab-worker" data-tab="worker">Piotr<small>Elektriker</small></button>
+        <button id="tab-ahmet" data-tab="ahmet">Ahmet<small>Helfer</small></button>
+        <button id="tab-customer" data-tab="customer">Fr. Müller<small>Kundin</small></button>
       </div>
       <div class="phone"><div class="screen" id="screen"></div></div>
     </div>
-    <main class="office" id="office"></main>
+    <main class="office">
+      <nav class="views" id="views" aria-label="Büro-Ansicht"></nav>
+      <div class="office" id="office"></div>
+    </main>
   </div>
 
-  <p class="foot">Prototyp mit Beispieldaten. Firma, Personen und Beträge sind erfunden. Die Chat-Ansicht zeigt, wie Nachrichten über die WhatsApp Business API beim Mitarbeiter und bei der Kundin ankommen würden.</p>
+  <p class="foot">Prototyp mit Beispieldaten. Firma, Personen und Beträge sind erfunden. Die Chat-Ansicht zeigt, wie Nachrichten über die WhatsApp Business API bei Mitarbeitern und Kunden ankommen würden.</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const OFFER = [
-  {d:'Elektriker-Stunden', q:24, u:'h', p:58},
-  {d:'Steckdose Unterputz inkl. Rahmen', q:4, u:'Stk', p:12.5},
-  {d:'Kabel NYM-J 3×1,5 mm²', q:25, u:'m', p:1.2},
-  {d:'Anfahrt pauschal', q:1, u:'psch', p:35}
+/* ---------- Preisbaukasten: Daten ---------- */
+const RATE_COST=38, SOCK={s:12.5,c:6.8}, CAB={s:1.2,c:0.62}, ANF={s:35,c:20}, MARGIN_TARGET=0.25;
+const BLOCKS=[
+  {id:'sd', n:'Steckdose Unterputz setzen', tags:['bad','küche'], h:1.5, sock:1, cab:2, def:4},
+  {id:'lt', n:'Leitung schlitzen, verlegen, verputzen (je 5 m)', tags:['bad','küche','altbau'], h:3.0, learn:2.4, cab:5, def:3},
+  {id:'lf', n:'Badlüfter anschließen', tags:['bad'], h:2.0, cab:2, def:1},
+  {id:'sl', n:'Spiegelleuchte montieren', tags:['bad'], h:1.5, def:1},
+  {id:'fi', n:'Unterverteilung: FI/LS-Schalter ergänzen', tags:['altbau','bad','küche'], h:3.5, def:1},
+  {id:'pr', n:'Prüfung und Messprotokoll (DIN VDE 0100-600)', tags:['pflicht'], h:2.0, def:1},
+  {id:'hd', n:'Herdanschluss 400 V', tags:['küche'], h:2.5, cab:4, def:0},
+  {id:'wb', n:'Wallbox 11 kW installieren', tags:['garage'], h:6.0, cab:15, def:0}
 ];
-const BILL = [
-  {d:'Elektriker-Stunden (Piotr K. 8,0 h · Ahmet Y. 8,0 h)', q:16, u:'h', p:58},
-  {d:'Steckdose Unterputz inkl. Rahmen', q:3, u:'Stk', p:12.5},
-  {d:'Kabel NYM-J 3×1,5 mm²', q:10, u:'m', p:1.2},
-  {d:'Anfahrt pauschal', q:1, u:'psch', p:35}
+const FILTERS=['alle','bad','küche','altbau','garage','pflicht'];
+const PAST=[
+  {r:'R-2025-118', n:'Bad Schmidt', k:26, i:21.5},
+  {r:'R-2025-087', n:'Bad Krüger', k:22, i:20},
+  {r:'R-2026-019', n:'Gäste-WC Yılmaz', k:12, i:9.5}
 ];
-const eur = n => n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
-const qty = n => n.toLocaleString('de-DE',{maximumFractionDigits:1});
-const totals = rows => { const net = rows.reduce((s,r)=>s+r.q*r.p,0); const vat = Math.round(net*19)/100; return {net, vat, gross: net+vat}; };
-const OT = totals(OFFER), BT = totals(BILL);
 
+/* ---------- Auftrag: Ablauf ---------- */
 const NEXT = [
-  {who:'Büro', role:'office', text:'Das Angebot wurde aus einer früheren Rechnung vorbereitet. Prüfen und per WhatsApp an die Kundin senden.'},
+  {who:'Büro', role:'office', text:'Das Angebot kommt aus dem Preisbaukasten. Prüfen und per WhatsApp an die Kundin senden.'},
   {who:'Kundin', role:'customer', text:'Frau Müller bekommt das Angebot im Chat. Auf „Annehmen“ tippen.'},
   {who:'Büro', role:'office', text:'Auftrag angenommen. Jetzt das Team einplanen.'},
   {who:'Mitarbeiter', role:'worker', text:'Piotr bekommt den Einsatz per WhatsApp. Mit „Passt“ bestätigen.'},
@@ -235,28 +295,62 @@ const NEXT = [
   {who:'Büro', role:'office', text:'Die Kundin hat die Stunden bestätigt. Im Büro freigeben.'},
   {who:'Büro', role:'office', text:'Rechnung aus den freigegebenen Stunden erstellen und senden.'},
   {who:'Kundin', role:'customer', text:'Rechnung ist im Chat. Auf „Jetzt bezahlen“ tippen und eine Zahlart wählen.'},
-  {who:'Fertig', role:null, text:'Vom Angebot bis zur Zahlung, ohne App für Mitarbeiter oder Kundin. „Demo neu starten“ setzt alles zurück.'}
+  {who:'Fertig', role:null, text:'Vom Angebot bis zur Zahlung, ohne App für Mitarbeiter oder Kundin. Weiter mit „Planung“ oder „Demo neu starten“.'}
 ];
 const STAGES = ['Angebot','Angenommen','Eingeplant','In Arbeit','Kunde bestätigt','Freigegeben','Rechnung','Bezahlt'];
 const STAGE_OF = [0,0,1,2,2,3,3,3,4,5,6,7];
-const LOG = [
-  [1,'Di 1.12. 09:14','Angebot A-2026-041 per WhatsApp an Fr. Müller gesendet'],
-  [2,'Di 1.12. 11:40','Fr. Müller hat das Angebot im Chat angenommen'],
-  [3,'Di 1.12. 11:52','Piotr K. und Ahmet Y. für Mi 9.12. eingeplant'],
-  [4,'Di 1.12. 12:05','Piotr K. hat den Einsatz bestätigt'],
-  [5,'Mi 9.12. 06:58','Ahmet Y. eingestempelt („start“)'],
-  [5,'Mi 9.12. 07:02','Piotr K. eingestempelt, Standort Rosenstraße 12'],
-  [6,'Mi 9.12. 15:28','Ahmet Y. ausgestempelt, 8,0 h'],
-  [6,'Mi 9.12. 15:32','Piotr K. ausgestempelt per Sprachnachricht'],
-  [7,'Mi 9.12. 15:33','Stundenzettel an Fr. Müller gesendet'],
-  [8,'Mi 9.12. 17:48','Fr. Müller hat 16,0 h und Material bestätigt'],
-  [9,'Do 10.12. 08:10','Stunden freigegeben (Büro, S. Weber)'],
-  [10,'Do 10.12. 08:11','Rechnung R-2026-112 gesendet: ZUGFeRD per E-Mail, Zahlungslink per WhatsApp'],
-  [11,'Do 10.12. 19:23','Zahlung über '+eur(BT.gross)+' eingegangen']
+
+/* ---------- Planung ---------- */
+const DAYS=['Mo 7.12.','Di 8.12.','Mi 9.12.','Do 10.12.','Fr 11.12.'];
+const JOBS={kt:['Kita Sonnenweg','j-kt'], mu:['Bad Müller','j-mu'], be:['Küche Becker','j-be'], sc:['Wallbox Schulz','j-sc'], hv:['Service HV Ost','j-hv']};
+const STAFF=[
+  {id:'piotr', n:'Piotr K.', r:'Elektriker'},
+  {id:'ahmet', n:'Ahmet Y.', r:'Helfer'},
+  {id:'lukas', n:'Lukas S.', r:'Elektriker'},
+  {id:'jana',  n:'Jana R.',  r:'Elektromeisterin'}
+];
+const PLAN_NEXT=[
+  {who:'Mitarbeiter', role:'ahmet', text:'Donnerstag, 6:12 Uhr. Ahmet ist krank. Im Handy „Ahmet“ auf „krank“ tippen.'},
+  {who:'Büro', role:'office', text:'Die Planung zeigt die Lücke bei Küche Becker und schlägt Ersatz vor. Vorschlag prüfen und bestätigen.'},
+  {who:'Büro', role:'office', text:'Lukas ist am Freitag frei. Das System schlägt vor, einen Auftrag vorzuziehen.'},
+  {who:'Fertig', role:null, text:'Ausfall aufgefangen, Woche besser ausgelastet, alle per WhatsApp informiert. Nichts davon ist ohne Klick im Büro passiert.'}
 ];
 
-const S = {step:0, tab:'customer', photo:false, sheet:false, pay:''};
+/* ---------- Zustand ---------- */
+const defQty=()=>Object.fromEntries(BLOCKS.map(b=>[b.id,b.def]));
+const S = {view:'flow', step:0, tab:'customer', photo:false, sheet:false, pay:''};
+const B = {qty:defQty(), filter:'alle', rate:58, learned:false};
+const P = {step:0};
 
+const eur = n => n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const qty = n => n.toLocaleString('de-DE',{maximumFractionDigits:1});
+const h1 = n => n.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+const pct = n => Math.round(n*100)+' %';
+const totals = rows => { const net = rows.reduce((s,r)=>s+r.q*r.p,0); const vat = Math.round(net*19)/100; return {net, vat, gross: net+vat}; };
+const blockH = b => (b.id==='lt' && B.learned) ? b.learn : b.h;
+
+function calc(){
+  let h=0,s=0,c=0;
+  BLOCKS.forEach(b=>{const q=B.qty[b.id]||0; h+=q*blockH(b); s+=q*(b.sock||0); c+=q*(b.cab||0)});
+  h=Math.round(h*10)/10;
+  const rows=[];
+  if(h) rows.push({d:'Elektriker-Stunden', q:h, u:'h', p:B.rate});
+  if(s) rows.push({d:'Steckdose Unterputz inkl. Rahmen', q:s, u:'Stk', p:SOCK.s});
+  if(c) rows.push({d:'Kabel NYM-J 3×1,5 mm²', q:c, u:'m', p:CAB.s});
+  rows.push({d:'Anfahrt pauschal', q:1, u:'psch', p:ANF.s});
+  const cost=h*RATE_COST+s*SOCK.c+c*CAB.c+ANF.c;
+  const t=totals(rows);
+  return {h,s,c,rows,cost,t,margin:t.net?(t.net-cost)/t.net:0};
+}
+const billRows = () => [
+  {d:'Elektriker-Stunden (Piotr K. 8,0 h · Ahmet Y. 8,0 h)', q:16, u:'h', p:B.rate},
+  {d:'Steckdose Unterputz inkl. Rahmen', q:3, u:'Stk', p:SOCK.s},
+  {d:'Kabel NYM-J 3×1,5 mm²', q:10, u:'m', p:CAB.s},
+  {d:'Anfahrt pauschal', q:1, u:'psch', p:ANF.s}
+];
+let C, OT, BT;
+
+/* ---------- Chats ---------- */
 function workerMsgs(){
   const s=S.step, m=[];
   if(s<3) return m;
@@ -286,6 +380,17 @@ function workerMsgs(){
     m.push({who:'me', t:'15:33', text:'Ja, stimmt'});
     m.push({who:'bot', t:'15:33', text:'✅ Ausgestempelt. Danke Piotr, schönen Feierabend!'});
   }
+  return m;
+}
+function ahmetMsgs(){
+  const m=[];
+  m.push({sep:'Donnerstag, 10. Dezember'});
+  m.push({who:'bot', t:'06:00', text:'Guten Morgen Ahmet ☀️ Heute: Küche Becker, Lindenweg 4, mit Piotr.\nSchreib „Start“, wenn du loslegst.'});
+  if(P.step>=1){
+    m.push({who:'me', t:'06:12', text:'krank 🤒'});
+    m.push({who:'bot', t:'06:12', text:'Gute Besserung, Ahmet! Ich habe dich für heute abgemeldet und das Büro informiert. Du musst niemanden anrufen.\n\nSag einfach Bescheid, wenn du wieder fit bist.'});
+  }
+  if(P.step>=2) m.push({who:'bot', t:'06:25', text:'Info: Lukas übernimmt heute für dich bei Küche Becker. Gute Besserung!'});
   return m;
 }
 function customerMsgs(){
@@ -323,7 +428,7 @@ function customerMsgs(){
 }
 
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function wave(){let h='';const v=[6,12,18,9,15,20,11,7,14,19,10,16,8,13,18,9,6,12];v.forEach(x=>h+=`<i style="height:${x}px"></i>`);return h}
+function wave(){return [6,12,18,9,15,20,11,7,14,19,10,16,8,13,18,9,6,12].map(x=>`<i style="height:${x}px"></i>`).join('')}
 function msgHTML(m){
   if(m.sep) return `<div class="daysep">${m.sep}</div>`;
   let inner='';
@@ -336,16 +441,23 @@ function msgHTML(m){
   return `<div class="msg ${m.who}"><div class="bubble">${inner}<span class="time">${m.t}${m.who==='me'?' ✓✓':''}</span></div>${btns}</div>`;
 }
 
+function nextRole(){
+  if(S.view==='plan') return PLAN_NEXT[P.step].role;
+  if(S.view==='price') return 'office';
+  return NEXT[S.step].role;
+}
+
 function renderPhone(){
-  const isW=S.tab==='worker';
-  const msgs=isW?workerMsgs():customerMsgs();
+  const tab=S.tab;
+  const msgs = tab==='worker'?workerMsgs() : tab==='ahmet'?ahmetMsgs() : customerMsgs();
   let chips='';
-  if(isW && S.step===4) chips=`<button class="chip live" data-action="start">Start</button>`;
-  if(isW && S.step===5) chips=(S.photo?'':`<button class="chip" data-action="photo">📷 Foto senden</button>`)+`<button class="chip live" data-action="voice">🎤 Sprachnachricht: „Feierabend …“</button>`;
-  const body = msgs.length ? msgs.map(msgHTML).join('') :
-    `<div class="daysep">${isW?'Noch keine Nachrichten. Piotr hört erst von uns, wenn er eingeplant ist.':'Noch keine Nachrichten. Das Angebot ist noch im Büro.'}</div>`;
+  if(tab==='worker' && S.step===4) chips=`<button class="chip live" data-action="start">Start</button>`;
+  if(tab==='worker' && S.step===5) chips=(S.photo?'':`<button class="chip" data-action="photo">📷 Foto senden</button>`)+`<button class="chip live" data-action="voice">🎤 Sprachnachricht: „Feierabend …“</button>`;
+  if(tab==='ahmet' && P.step===0) chips=`<button class="chip quiet" data-action="ahmetStart">Start</button><button class="chip live" data-action="sick">krank</button>`;
+  const emptyTxt = tab==='worker'?'Noch keine Nachrichten. Piotr hört erst von uns, wenn er eingeplant ist.':'Noch keine Nachrichten. Das Angebot ist noch im Büro.';
+  const body = msgs.length ? msgs.map(msgHTML).join('') : `<div class="daysep">${emptyTxt}</div>`;
   let sheet='';
-  if(S.sheet && !isW) sheet=`<div class="sheet"><div class="sheet-in" role="dialog" aria-label="Rechnung bezahlen">
+  if(S.sheet && tab==='customer') sheet=`<div class="sheet"><div class="sheet-in" role="dialog" aria-label="Rechnung bezahlen">
     <small style="color:var(--muted)">Rechnung R-2026-112 · Elektro Weber GmbH</small>
     <div class="amount">${eur(BT.gross)}</div>
     <button class="payopt" data-action="pay" data-m="Überweisung (GiroCode)"><span><b>Überweisung mit GiroCode</b><small>Code in der Banking-App scannen</small></span><span class="giro" aria-hidden="true"></span></button>
@@ -357,8 +469,8 @@ function renderPhone(){
     <div class="msgs" id="msgs">${body}</div>
     <div class="composer">${chips?`<div class="chips">${chips}</div>`:''}<div class="fakeinput">${chips?'Tippe auf einen Vorschlag':'Nachricht'}</div></div>${sheet}`;
   const el=document.getElementById('msgs'); el.scrollTop=el.scrollHeight;
-  const next=NEXT[S.step].role;
-  [['worker','tab-worker'],['customer','tab-customer']].forEach(([r,id])=>{
+  const next=nextRole();
+  [['worker','tab-worker'],['ahmet','tab-ahmet'],['customer','tab-customer']].forEach(([r,id])=>{
     const b=document.getElementById(id);
     b.setAttribute('aria-pressed', S.tab===r);
     const old=b.querySelector('.dot'); if(old) old.remove();
@@ -366,6 +478,7 @@ function renderPhone(){
   });
 }
 
+/* ---------- Büro: gemeinsame Teile ---------- */
 function rowsHTML(rows,t){
   return `<div class="tablewrap"><table><thead><tr><th>Position</th><th class="r">Menge</th><th class="r">Einzelpreis</th><th class="r">Gesamt</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${esc(r.d)}</td><td class="r num">${qty(r.q)} ${r.u}</td><td class="r num">${eur(r.p)}</td><td class="r num">${eur(r.q*r.p)}</td></tr>`).join('')}
@@ -373,18 +486,22 @@ function rowsHTML(rows,t){
   <tr><td colspan="3" class="r">USt. 19 %</td><td class="r num">${eur(t.vat)}</td></tr>
   <tr class="sum"><td colspan="3" class="r">Brutto</td><td class="r num">${eur(t.gross)}</td></tr></tfoot></table></div>`;
 }
+function logHTML(items, emptyText){
+  return `<section class="card"><div class="cardhead"><h3>Verlauf</h3></div>
+    ${items.length?`<ul class="log">${items.map(l=>`<li><time>${l[0]}</time><span>${esc(l[1])}</span></li>`).join('')}</ul>`:`<p class="empty">${emptyText}</p>`}</section>`;
+}
 
-function renderOffice(){
+/* ---------- Ansicht: Auftrag ---------- */
+function flowHTML(){
   const s=S.step, st=STAGE_OF[s];
   const pipe=STAGES.map((n,i)=>`<div class="${s===11||i<st?'done':i===st?'now':''}">${n}</div>`).join('');
-
   const offerPill = s===0?'<span class="pill warn">Entwurf</span>':s===1?'<span class="pill info">Gesendet, wartet auf Kundin</span>':'<span class="pill ok">Angenommen 1.12. 11:40</span>';
   const offer=`<section class="card ${s===0?'focus':''}">
     <div class="cardhead"><h3>Angebot A-2026-041</h3>${offerPill}</div>
-    <div class="tags"><span class="tag">#elektro</span><span class="tag">#bad</span><span class="tag">#unterputz</span><span class="tag">#altbau</span></div>
-    <div class="source">Vorgeschlagen aus <b>Rechnung R-2025-118 · Bad Schmidt</b> (gleiche Tags, 91 % ähnlich). Stunden aus 3 vergleichbaren Jobs gemittelt: 22–26 h.</div>
-    ${rowsHTML(OFFER,OT)}
-    ${s===0?`<div class="actions"><button class="btn primary pulse" data-action="sendOffer">Per WhatsApp an Fr. Müller senden</button><span class="note">+49 151 •••• 2207</span></div>`:''}
+    <div class="tags"><span class="tag">#elektro</span><span class="tag">#bad</span><span class="tag">#altbau</span></div>
+    <div class="source">Aus dem <b>Preisbaukasten</b>: ${BLOCKS.filter(b=>B.qty[b.id]).length} Bausteine, Vorlage <b>R-2025-118 · Bad Schmidt</b> (91 % ähnlich).</div>
+    ${rowsHTML(C.rows,OT)}
+    ${s===0?`<div class="actions"><button class="btn primary pulse" data-action="sendOffer">Per WhatsApp an Fr. Müller senden</button><button class="btn" data-view="price">Im Preisbaukasten bearbeiten</button><span class="note">+49 151 •••• 2207</span></div>`:''}
   </section>`;
 
   const pst = n => {
@@ -402,30 +519,28 @@ function renderOffice(){
   const team = s<2 ? '' : `<section class="card ${s===2?'focus':''}">
     <div class="cardhead"><h3>Team</h3><span class="sub">Mi 9.12. · ab 7:00</span></div>
     <div class="team">
-      <div class="person"><div class="avatar">PK</div><div><b>Piotr K.</b><small>Elektriker · spricht Polnisch, Deutsch</small></div>${pst('P')}</div>
-      <div class="person"><div class="avatar">AY</div><div><b>Ahmet Y.</b><small>Helfer · spricht Türkisch, Deutsch</small></div>${pst('A')}</div>
+      <div class="person"><div class="avatar">PK</div><div><b>Piotr K.</b><small>Elektriker · Polnisch, Deutsch</small></div>${pst('P')}</div>
+      <div class="person"><div class="avatar">AY</div><div><b>Ahmet Y.</b><small>Helfer · Türkisch, Deutsch</small></div>${pst('A')}</div>
     </div>
-    ${s===2?`<div class="actions"><button class="btn primary pulse" data-action="assign">Einplanen und per WhatsApp benachrichtigen</button><span class="note">Keine App, kein Login. Nur die Handynummer.</span></div>`:''}
+    ${s===2?`<div class="actions"><button class="btn primary pulse" data-action="assign">Einplanen und per WhatsApp benachrichtigen</button><span class="note">Beide sind am 9.12. frei (siehe Planung).</span></div>`:''}
   </section>`;
 
   let hours='';
   if(s>=5){
-    const rs = (who)=> s===5?'<span class="pill warn">läuft</span>':
+    const rs = who => s===5?'<span class="pill warn">läuft</span>':
       s===6?(who==='P'?'<span class="pill info">Mitarbeiter prüft</span>':'<span class="pill mute">erfasst</span>'):
       s===7?'<span class="pill info">bei Kundin</span>':
       s===8?'<span class="pill ok">Kundin ✓</span>':'<span class="pill ok">freigegeben</span>';
-    const end = (t)=> s>=6?t:'–';
-    const h = s>=6?'8,0':'–';
-    const used = s>=6?16:0;
+    const done=s>=6;
     hours=`<section class="card ${s===8?'focus':''}">
       <div class="cardhead"><h3>Stunden und Material</h3><span class="sub">per WhatsApp erfasst</span></div>
       <div class="tablewrap"><table><thead><tr><th>Mitarbeiter</th><th>Datum</th><th>Start</th><th>Ende</th><th class="r">Pause</th><th class="r">Stunden</th><th>Quelle</th><th>Status</th></tr></thead><tbody>
-        <tr><td>Piotr K.</td><td class="num">9.12.</td><td class="num">07:02</td><td class="num">${end('15:32')}</td><td class="r num">${s>=6?'0:30':'–'}</td><td class="r num">${h}</td><td>Sprachnachricht</td><td>${rs('P')}</td></tr>
-        <tr><td>Ahmet Y.</td><td class="num">9.12.</td><td class="num">06:58</td><td class="num">${end('15:28')}</td><td class="r num">${s>=6?'0:30':'–'}</td><td class="r num">${h}</td><td>Text</td><td>${rs('A')}</td></tr>
+        <tr><td>Piotr K.</td><td class="num">9.12.</td><td class="num">07:02</td><td class="num">${done?'15:32':'–'}</td><td class="r num">${done?'0:30':'–'}</td><td class="r num">${done?'8,0':'–'}</td><td>Sprachnachricht</td><td>${rs('P')}</td></tr>
+        <tr><td>Ahmet Y.</td><td class="num">9.12.</td><td class="num">06:58</td><td class="num">${done?'15:28':'–'}</td><td class="r num">${done?'0:30':'–'}</td><td class="r num">${done?'8,0':'–'}</td><td>Text</td><td>${rs('A')}</td></tr>
       </tbody></table></div>
-      ${s>=6?`<div class="source">Material laut Piotr: <b>3× Steckdose Unterputz</b>, <b>10 m NYM-J 3×1,5</b>${S.photo?' · <b>1 Foto</b> am Auftrag':''}</div>`:`<div class="source">Schicht läuft. Erinnerung an alle, die bis 18:00 nicht ausgestempelt haben.</div>`}
-      <div><div class="barrow"><span>Geplant laut Angebot vs. tatsächlich</span><span class="num">${s>=6?'16,0':'läuft'} von 24,0 h</span></div><div class="bar"><i style="width:${used/24*100}%"></i></div></div>
-      <div class="actions">${s===8?`<button class="btn primary pulse" data-action="approve">Stunden freigeben</button>`:''}<span class="note">Jede Änderung wird mit Zeit und Person protokolliert (GoBD, Arbeitszeitnachweis).</span></div>
+      ${done?`<div class="source">Material laut Piotr: <b>3× Steckdose Unterputz</b>, <b>10 m NYM-J 3×1,5</b>${S.photo?' · <b>1 Foto</b> am Auftrag':''}</div>`:`<div class="source">Schicht läuft. Erinnerung an alle, die bis 18:00 nicht ausgestempelt haben.</div>`}
+      <div><div class="barrow"><span>Kalkuliert laut Angebot vs. tatsächlich (Tag 1)</span><span class="num">${done?'16,0':'läuft'} von ${h1(C.h)} h</span></div><div class="bar"><i style="width:${done?Math.min(100,16/C.h*100):0}%"></i></div></div>
+      <div class="actions">${s===8?`<button class="btn primary pulse" data-action="approve">Stunden freigeben</button>`:''}<span class="note">Jede Änderung wird mit Zeit und Person protokolliert (GoBD, Arbeitszeitnachweis). Ist-Stunden fließen zurück in den Preisbaukasten.</span></div>
     </section>`;
   }
 
@@ -435,63 +550,229 @@ function renderOffice(){
     bill=`<section class="card ${s===9?'focus':''}">
       <div class="cardhead"><h3>Rechnung R-2026-112</h3>${bp}</div>
       <div class="source">Aus dem Angebot übernommen, Mengen aus den <b>freigegebenen Stunden</b> und dem <b>gemeldeten Material</b>.</div>
-      ${rowsHTML(BILL,BT)}
+      ${rowsHTML(billRows(),BT)}
       <div class="badges"><span class="pill mute">E-Rechnung ZUGFeRD / XRechnung</span><span class="pill mute">GiroCode</span><span class="pill mute">Zahlungslink</span><span class="pill mute">DATEV-Export</span></div>
       ${s===9?`<div class="actions"><button class="btn primary pulse" data-action="sendInvoice">Rechnung senden</button><span class="note">E-Rechnung per E-Mail, Zahlungslink per WhatsApp</span></div>`:''}
     </section>`;
   }
 
-  const items=LOG.filter(l=>s>=l[0]).reverse();
-  const log=`<section class="card"><div class="cardhead"><h3>Verlauf</h3></div>
-    ${items.length?`<ul class="log">${items.map(l=>`<li><time>${l[1]}</time><span>${esc(l[2])}</span></li>`).join('')}</ul>`:'<p class="empty">Noch nichts passiert. Sobald das Angebot rausgeht, steht hier jeder Schritt mit Uhrzeit.</p>'}</section>`;
+  const LOG=[
+    [1,'Di 1.12. 09:14','Angebot A-2026-041 per WhatsApp an Fr. Müller gesendet'],
+    [2,'Di 1.12. 11:40','Fr. Müller hat das Angebot im Chat angenommen'],
+    [3,'Di 1.12. 11:52','Piotr K. und Ahmet Y. für Mi 9.12. eingeplant'],
+    [4,'Di 1.12. 12:05','Piotr K. hat den Einsatz bestätigt'],
+    [5,'Mi 9.12. 06:58','Ahmet Y. eingestempelt („start“)'],
+    [5,'Mi 9.12. 07:02','Piotr K. eingestempelt, Standort Rosenstraße 12'],
+    [6,'Mi 9.12. 15:28','Ahmet Y. ausgestempelt, 8,0 h'],
+    [6,'Mi 9.12. 15:32','Piotr K. ausgestempelt per Sprachnachricht'],
+    [7,'Mi 9.12. 15:33','Stundenzettel an Fr. Müller gesendet'],
+    [8,'Mi 9.12. 17:48','Fr. Müller hat 16,0 h und Material bestätigt'],
+    [9,'Do 10.12. 08:10','Stunden freigegeben (Büro, S. Weber)'],
+    [10,'Do 10.12. 08:11','Rechnung R-2026-112 gesendet: ZUGFeRD per E-Mail, Zahlungslink per WhatsApp'],
+    [11,'Do 10.12. 19:23','Zahlung über '+eur(BT.gross)+' eingegangen']
+  ].filter(l=>s>=l[0]).reverse().map(l=>[l[1],l[2]]);
 
   const kpi=`<section class="card"><div class="cardhead"><h3>Auf einen Blick</h3></div>
-    <div class="tablewrap"><table><tbody>
-      <tr><td>Angebot</td><td class="r num">${eur(OT.gross)}</td></tr>
-      <tr><td>Stunden erfasst</td><td class="r num">${s>=6?'16,0 h':s===5?'läuft':'–'}</td></tr>
-      <tr><td>Rechnung</td><td class="r num">${s>=9?eur(BT.gross):'–'}</td></tr>
-      <tr><td>Fertig bis bezahlt</td><td class="r num">${s>=11?'28 h':'–'}</td></tr>
-    </tbody></table></div></section>`;
+    <div class="kv">
+      <span>Angebot</span><span class="r num">${eur(OT.gross)}</span>
+      <span>Stunden erfasst</span><span class="r num">${s>=6?'16,0 h':s===5?'läuft':'–'}</span>
+      <span>Rechnung</span><span class="r num">${s>=9?eur(BT.gross):'–'}</span>
+      <span>Fertig bis bezahlt</span><span class="r num">${s>=11?'28 h':'–'}</span>
+    </div></section>`;
 
-  document.getElementById('office').innerHTML=`
+  return `
     <div class="jobhead"><div><div class="crumb">Elektro Weber GmbH › Aufträge</div><h2>Badsanierung Müller</h2><div class="meta">Rosenstraße 12, 70173 Stuttgart · Kundin: Sabine Müller</div></div></div>
     <div class="pipe">${pipe}</div>
     ${offer}${team}${hours}${bill}
-    <div class="two">${log}${kpi}</div>`;
+    <div class="two">${logHTML(LOG,'Noch nichts passiert. Sobald das Angebot rausgeht, steht hier jeder Schritt mit Uhrzeit.')}${kpi}</div>`;
 }
 
+/* ---------- Ansicht: Preisbaukasten ---------- */
+function priceHTML(){
+  const locked=S.step>0;
+  const list=BLOCKS.filter(b=>B.filter==='alle'||b.tags.includes(B.filter));
+  const blocks=list.map(b=>{
+    const q=B.qty[b.id]||0, h=blockH(b);
+    const parts=[`${h1(h)} h Arbeit`];
+    if(b.sock) parts.push(`${b.sock} Steckdose`);
+    if(b.cab) parts.push(`${b.cab} m Kabel`);
+    const sell=h*B.rate+(b.sock||0)*SOCK.s+(b.cab||0)*CAB.s;
+    return `<div class="block ${q?'on':''}">
+      <div><b>${esc(b.n)}</b><small>${parts.join(' · ')} · <span class="num">${eur(sell)}</span> netto je Stück${b.id==='lt'&&B.learned?' · <span class="learned">Zeitansatz aus Ist-Daten</span>':''}</small>
+      <div class="tags" style="margin-top:4px">${b.tags.map(t=>`<span class="tag">#${t}</span>`).join('')}</div></div>
+      <div class="stepper"><button data-qty="-1" data-id="${b.id}" aria-label="Weniger" ${locked||!q?'disabled':''}>−</button><span class="num">${q}</span><button data-qty="1" data-id="${b.id}" aria-label="Mehr" ${locked?'disabled':''}>+</button></div>
+    </div>`;}).join('');
+
+  const low=C.margin<MARGIN_TARGET;
+  const marginPill = low?`<span class="pill warn">Unter Ziel (${pct(MARGIN_TARGET)})</span>`:`<span class="pill ok">Ziel erreicht</span>`;
+  const calcCard=`<section class="card ${S.step===0?'focus':''}">
+    <div class="cardhead"><h3>Kalkulation</h3><span class="sub">Angebot A-2026-041</span></div>
+    <div class="kv">
+      <span>Arbeitszeit</span><span class="r num">${h1(C.h)} h</span>
+      <span>Material</span><span class="r num">${C.s} Stk · ${C.c} m</span>
+      <span class="sep"></span>
+      <span>Stundensatz</span><span class="r"><span class="stepper" style="justify-content:flex-end"><button data-rate="-2" aria-label="Stundensatz senken" ${locked?'disabled':''}>−</button><span class="num">${eur(B.rate)}</span><button data-rate="2" aria-label="Stundensatz erhöhen" ${locked?'disabled':''}>+</button></span></span>
+      <span>Selbstkosten</span><span class="r num">${eur(C.cost)}</span>
+      <span>Verkauf netto</span><span class="r num">${eur(OT.net)}</span>
+      <span class="sep"></span>
+      <span class="big">Angebot brutto</span><span class="r num big">${eur(OT.gross)}</span>
+    </div>
+    <div><div class="barrow"><span>Marge ${marginPill}</span><span class="num">${pct(C.margin)}</span></div><div class="bar"><i class="${low?'warn':''}" style="width:${Math.max(0,Math.min(100,C.margin*100/0.5))}%"></i></div></div>
+    <div class="actions">${locked?'<span class="pill info">Angebot ist versendet. Änderungen wären jetzt ein Nachtrag.</span>':`<button class="btn primary" data-view="flow">Ins Angebot übernehmen</button><span class="note">Selbstkosten: ${eur(RATE_COST)}/h Lohn inkl. Nebenkosten, Material zum Einkaufspreis.</span>`}</div>
+  </section>`;
+
+  const saving=(BLOCKS[1].h-BLOCKS[1].learn)*(B.qty.lt||0)*B.rate*1.19;
+  const learnCard=`<section class="card">
+    <div class="cardhead"><h3>Was frühere Aufträge zeigen</h3><span class="sub">#bad #altbau</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Auftrag</th><th class="r">Kalkuliert</th><th class="r">Tatsächlich</th><th class="r">Abweichung</th></tr></thead><tbody>
+      ${PAST.map(p=>`<tr><td>${p.r} · ${p.n}</td><td class="r num">${h1(p.k)} h</td><td class="r num">${h1(p.i)} h</td><td class="r num">${Math.round((p.i-p.k)/p.k*100)} %</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="source">Größte Abweichung beim Baustein <b>Leitung schlitzen, verlegen, verputzen</b>: kalkuliert 3,0 h je 5 m, tatsächlich im Schnitt <b>2,4 h</b> (aus 9 Einsätzen, per WhatsApp gestempelt).</div>
+    <div class="actions">${B.learned?`<span class="pill ok">Übernommen: Angebot ${eur(saving)} günstiger, gleiche Marge</span>`:`<button class="btn" data-action="learn" ${locked||!B.qty.lt?'disabled':''}>Zeitansatz auf 2,4 h senken</button><span class="note">Angebot würde ${eur(saving)} günstiger, Marge bleibt gleich.</span>`}</div>
+  </section>`;
+
+  return `
+    <div class="jobhead"><div><div class="crumb">Elektro Weber GmbH › Preisbaukasten</div><h2>Angebot aus Bausteinen</h2><div class="meta">Badsanierung Müller · Vorlage R-2025-118 Bad Schmidt (91 % ähnlich)</div></div></div>
+    <div class="two">
+      <section class="card">
+        <div class="cardhead"><h3>Bausteine</h3><span class="sub">${BLOCKS.filter(b=>B.qty[b.id]).length} im Angebot</span></div>
+        <div class="filters">${FILTERS.map(f=>`<button class="filter" data-filter="${f}" aria-pressed="${B.filter===f}">#${f}</button>`).join('')}</div>
+        <div class="blocks">${blocks}</div>
+        <div class="source">Ein Baustein bündelt Arbeitszeit und Material. Später: Einkaufspreise vom Großhandel per Datanorm.</div>
+      </section>
+      <div class="office">${calcCard}${learnCard}</div>
+    </div>`;
+}
+
+/* ---------- Ansicht: Planung ---------- */
+function schedule(){
+  const s={piotr:['kt','kt','mu','be','be'], ahmet:['kt','kt','mu','be','be'], lukas:['hv','kt','kt','free','free'], jana:['hv','hv','hv','off','off']};
+  if(P.step>=1) s.ahmet[3]='sick';
+  if(P.step>=2) s.lukas[3]='be*';
+  if(P.step>=3) s.lukas[4]='sc*';
+  return s;
+}
+function cellHTML(code){
+  const isNew=code.endsWith('*'); const c=code.replace('*','');
+  if(c==='sick') return `<div class="cell c-sick">krank</div>`;
+  if(c==='free') return `<div class="cell c-free">frei</div>`;
+  if(c==='off') return `<div class="cell c-off">Urlaub</div>`;
+  const j=JOBS[c]; return `<div class="cell ${j[1]}${isNew?' c-new':''}">${j[0]}</div>`;
+}
+function planHTML(){
+  const sch=schedule();
+  const rows=STAFF.map(p=>`<tr><td class="who"><b>${p.n}</b><small>${p.r}</small></td>${sch[p.id].map(cellHTML).map(h=>`<td>${h}</td>`).join('')}</tr>`).join('');
+  const board=`<section class="card ${P.step===0?'':''}">
+    <div class="cardhead"><h3>Wochenplan</h3><span class="sub">KW 50 · 7.–11. Dezember 2026</span></div>
+    <div class="tablewrap"><table class="board"><thead><tr><th>Team</th>${DAYS.map((d,i)=>`<th class="${i===3?'today':''}">${d}${i===3?' · heute':''}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="legend">${Object.values(JOBS).map(j=>`<span class="cell ${j[1]}">${j[0]}</span>`).join('')}</div>
+  </section>`;
+
+  let action='';
+  if(P.step===0){
+    action=`<section class="card"><div class="cardhead"><h3>Heute, Do 10.12.</h3><span class="pill ok">Alles besetzt</span></div>
+      <p class="empty">Küche Becker: Piotr und Ahmet. Wenn sich jemand per WhatsApp krank meldet, erscheint hier sofort ein Vorschlag.</p></section>`;
+  } else if(P.step===1){
+    action=`<section class="card alert">
+      <div class="cardhead"><h3>Lücke am Do 10.12.: Küche Becker</h3><span class="pill warn">Ahmet krank gemeldet 06:12</span></div>
+      <p class="empty">Der Auftrag braucht 2 Personen, eingeplant ist nur noch Piotr. Zwei Möglichkeiten:</p>
+      <div class="option rec"><div><b>Lukas S. übernimmt am Donnerstag</b>
+        <ul class="checks"><li>✓ Lukas ist am Do frei</li><li>✓ Qualifikation passt (Elektriker)</li><li>✓ 14 km zum Einsatzort</li><li>✓ Projektende bleibt Fr 11.12.</li></ul></div>
+        <button class="btn primary pulse" data-action="useLukas">Lukas einplanen</button></div>
+      <div class="option"><div><b>Piotr arbeitet allein, Auftrag verschiebt sich</b>
+        <ul class="checks"><li>– Küche Becker endet erst Mo 14.12.</li><li>– Fr. Becker muss zustimmen</li></ul></div>
+        <button class="btn" data-action="shift">Verschieben</button></div>
+      <p class="empty">Erst nach Ihrem Klick werden Lukas und Fr. Becker per WhatsApp informiert. Gespeichert wird nur „abwesend“, keine Diagnose.</p>
+    </section>`;
+  } else if(P.step===2){
+    action=`<section class="card focus">
+      <div class="cardhead"><h3>Vorschlag: Woche besser auslasten</h3><span class="pill info">Lukas Fr 11.12. frei</span></div>
+      <div class="option rec"><div><b>Wallbox Schulz von Mo 14.12. auf Fr 11.12. vorziehen</b>
+        <ul class="checks"><li>✓ 6 h, passt in Lukas' freien Tag</li><li>✓ Material ist auf Lager</li><li>✓ Herr Schulz ist 3 Tage früher fertig, Rechnung geht 3 Tage früher raus</li></ul></div>
+        <button class="btn primary pulse" data-action="optimize">Vorziehen und Kunde fragen</button></div>
+    </section>`;
+  } else {
+    action=`<section class="card"><div class="cardhead"><h3>Woche steht</h3><span class="pill ok">Alles besetzt</span></div>
+      <p class="empty">Ausfall von Ahmet aufgefangen, Wallbox Schulz vorgezogen. Herr Schulz hat per WhatsApp zugestimmt.</p></section>`;
+  }
+
+  const workDays=id=>sch[id].filter(c=>!['free','off','sick'].includes(c)).length;
+  const avail=id=>sch[id].filter(c=>c!=='off').length;
+  const load=`<section class="card"><div class="cardhead"><h3>Auslastung KW 50</h3></div>
+    ${STAFF.map(p=>{const w=workDays(p.id), a=avail(p.id); return `<div><div class="barrow"><span>${p.n}</span><span class="num">${w} von ${a} Tagen</span></div><div class="bar"><i style="width:${a?w/a*100:0}%"></i></div></div>`}).join('')}
+    <div class="source">Nächste Woche: ${P.step>=3?'Kita Sonnenweg (Abschluss)':'<b>Wallbox Schulz</b> Mo 14.12. (Lukas), Kita Sonnenweg (Abschluss)'}</div>
+  </section>`;
+
+  const LOG=[
+    [1,'Do 10.12. 06:12','Ahmet Y. per WhatsApp krank gemeldet, für heute abgemeldet'],
+    [1,'Do 10.12. 06:12','Lücke erkannt: Küche Becker, 1 von 2 Personen'],
+    [2,'Do 10.12. 06:24','Lukas S. für Küche Becker eingeplant (Büro, S. Weber)'],
+    [2,'Do 10.12. 06:24','Lukas S. per WhatsApp informiert, hat bestätigt'],
+    [2,'Do 10.12. 06:25','Fr. Becker informiert: Lukas S. statt Ahmet Y., Zeitplan unverändert'],
+    [3,'Do 10.12. 06:31','Wallbox Schulz auf Fr 11.12. vorgezogen'],
+    [3,'Do 10.12. 07:05','Hr. Schulz hat den neuen Termin per WhatsApp bestätigt']
+  ].filter(l=>P.step>=l[0]).reverse().map(l=>[l[1],l[2]]);
+
+  return `
+    <div class="jobhead"><div><div class="crumb">Elektro Weber GmbH › Planung</div><h2>Team und Einsätze</h2><div class="meta">4 Mitarbeiter · 5 Aufträge diese Woche</div></div></div>
+    ${board}${action}
+    <div class="two">${logHTML(LOG,'Noch keine Änderungen diese Woche.')}${load}</div>`;
+}
+
+/* ---------- Rendern ---------- */
+function renderViews(){
+  const v=[['flow','Auftrag Müller'],['price','Preisbaukasten'],['plan','Planung']];
+  const attention={flow:S.view!=='flow'&&NEXT[S.step].role!==null, plan:S.view!=='plan'&&P.step<3&&P.step>0, price:false};
+  document.getElementById('views').innerHTML=v.map(([id,l])=>`<button data-view="${id}" aria-pressed="${S.view===id}">${l}${attention[id]?'<span class="dot" aria-label="wartet"></span>':''}</button>`).join('');
+}
 function renderGuide(){
-  const n=NEXT[S.step];
-  const total=NEXT.length-1;
+  let n, no='';
+  if(S.view==='price'){
+    n={who:'Büro', text:S.step>0?'Das Angebot ist schon versendet. Hier sieht man, wie es aus Bausteinen entstanden ist.':'Angebot aus Bausteinen zusammenstellen. Unten steht, was frühere Aufträge über Ihre Zeitansätze verraten.'};
+  } else if(S.view==='plan'){
+    n=PLAN_NEXT[P.step]; no=P.step<3?`Planung ${P.step+1} von 3`:'Planung fertig';
+  } else {
+    n=NEXT[S.step]; const total=NEXT.length-1; no=S.step<total?`Schritt ${S.step+1} von ${total}`:'Fertig';
+  }
+  const r=nextRole();
   document.getElementById('guide').innerHTML=`
-    <span class="stepno">${S.step<total?`Schritt ${S.step+1} von ${total}`:'Fertig'}</span>
+    ${no?`<span class="stepno">${no}</span>`:''}
     <span class="who">${n.who}</span>
     <span class="hint">${esc(n.text)}</span>
-    ${n.role && n.role!=='office' && S.tab!==n.role?`<button class="btn" data-tab="${n.role}">Handy wechseln</button>`:''}`;
+    ${r && r!=='office' && S.tab!==r?`<button class="btn" data-tab="${r}">Handy wechseln</button>`:''}`;
 }
-
-function render(){renderGuide();renderPhone();renderOffice()}
+function renderOffice(){
+  document.getElementById('office').innerHTML = S.view==='price'?priceHTML() : S.view==='plan'?planHTML() : flowHTML();
+}
+function render(){
+  C=calc(); OT=C.t; BT=totals(billRows());
+  renderViews(); renderGuide(); renderPhone(); renderOffice();
+}
 let toastT;
-function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3200)}
-function go(step){
-  S.step=step; render();
-  const r=NEXT[step].role;
-  if((r==='worker'||r==='customer') && r!==S.tab){ setTimeout(()=>{S.tab=r;render()},900) }
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3400)}
+function followPhone(){
+  const r=nextRole();
+  if((r==='worker'||r==='customer'||r==='ahmet') && r!==S.tab){ setTimeout(()=>{S.tab=r;render()},800) }
 }
+function go(step){ S.step=step; render(); followPhone(); }
 
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]'); if(tb){S.tab=tb.dataset.tab;render();return}
+  const vw=e.target.closest('[data-view]'); if(vw){S.view=vw.dataset.view;S.sheet=false;render();window.scrollTo({top:0,behavior:'smooth'});followPhone();return}
+  const qb=e.target.closest('[data-qty]'); if(qb){ if(S.step>0) return; const id=qb.dataset.id; B.qty[id]=Math.max(0,(B.qty[id]||0)+Number(qb.dataset.qty)); render(); return }
+  const fb=e.target.closest('[data-filter]'); if(fb){B.filter=fb.dataset.filter;render();return}
+  const rb=e.target.closest('[data-rate]'); if(rb){ if(S.step>0) return; B.rate=Math.min(90,Math.max(40,B.rate+Number(rb.dataset.rate))); render(); return }
   const b=e.target.closest('[data-action]'); if(!b) return;
   const a=b.dataset.action, s=S.step;
   const at=(n,fn)=>{ if(s===n) fn() };
   switch(a){
-    case 'reset': Object.assign(S,{step:0,tab:'customer',photo:false,sheet:false,pay:''}); render(); toast('Demo zurückgesetzt'); break;
+    case 'reset': Object.assign(S,{view:'flow',step:0,tab:'customer',photo:false,sheet:false,pay:''}); Object.assign(B,{qty:defQty(),filter:'alle',rate:58,learned:false}); P.step=0; render(); toast('Demo zurückgesetzt'); break;
     case 'sendOffer': at(0,()=>go(1)); break;
     case 'accept': at(1,()=>go(2)); break;
     case 'question': toast('In der echten Version landet die Frage als Notiz am Angebot, und das Büro antwortet im selben Chat.'); break;
     case 'assign': at(2,()=>go(3)); break;
     case 'confirm': at(3,()=>go(4)); break;
-    case 'decline': toast('„Geht nicht“ meldet das Büro sofort und schlägt einen anderen freien Mitarbeiter vor.'); break;
+    case 'decline': toast('„Geht nicht“ meldet das Büro sofort, und die Planung schlägt einen anderen freien Mitarbeiter vor.'); break;
     case 'start': at(4,()=>go(5)); break;
     case 'photo': if(s===5){S.photo=true;render()} break;
     case 'voice': at(5,()=>go(6)); break;
@@ -504,6 +785,12 @@ document.addEventListener('click',e=>{
     case 'openPay': if(s===10){S.sheet=true;render()} break;
     case 'closePay': S.sheet=false; render(); break;
     case 'pay': if(s===10){S.pay=b.dataset.m;S.sheet=false;go(11)} break;
+    case 'learn': if(s===0){B.learned=true;render();toast('Zeitansatz aktualisiert. Gilt ab jetzt für alle neuen Angebote.')} break;
+    case 'ahmetStart': toast('In dieser Szene ist Ahmet krank. Tippe auf „krank“.'); break;
+    case 'sick': if(P.step===0){P.step=1;S.view='plan';render()} break;
+    case 'useLukas': if(P.step===1){P.step=2;render();toast('Lukas und Fr. Becker wurden per WhatsApp informiert.')} break;
+    case 'shift': toast('Möglich, aber das Projekt endet einen Tag später und Fr. Becker muss zustimmen. Die Demo zeigt die empfohlene Variante.'); break;
+    case 'optimize': if(P.step===2){P.step=3;render();toast('Herr Schulz wurde gefragt und hat zugestimmt.')} break;
   }
 });
 render();
