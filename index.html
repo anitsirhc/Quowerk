@@ -115,9 +115,18 @@ button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 .chip.quiet{border-color:var(--line);background:var(--surface-2)}
 .chip.live{animation:pulse 1.6s ease-in-out infinite}
 .fakeinput{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:13px;background:var(--surface-2)}
-.sheet{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
-.sheet-in{background:var(--surface);width:100%;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px}
-.sheet-in .amount{font-family:var(--f-mono);font-size:22px;font-weight:500}
+.web{position:absolute;inset:0;background:var(--surface);display:flex;flex-direction:column;z-index:2}
+.webbar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);font-size:12px}
+.webbar .url{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--f-mono);color:var(--muted)}
+.webbody{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.webbody .amount{font-family:var(--f-mono);font-size:22px;font-weight:500}
+.webbody .source{margin:0}
+.pdfpage{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+.pdfpage small{color:var(--muted)}
+.lines{display:flex;flex-direction:column;gap:5px}
+.lines i{display:block;height:6px;border-radius:3px;background:var(--line);width:100%}
+.tpl{font-family:var(--f-body);font-size:9.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px}
+.democap{font-size:11px;color:var(--muted)}
 .payopt{display:flex;justify-content:space-between;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:11px 12px}
 .payopt small{display:block;color:var(--muted)}
 .giro{width:44px;height:44px;flex:none;background:conic-gradient(var(--ink) 0 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/11px 11px;border:3px solid var(--surface);outline:1px solid var(--line)}
@@ -223,6 +232,23 @@ tfoot tr.sum td{font-weight:600;font-size:14px;border-top:1px solid var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px}
 .legend .cell{min-height:0;padding:3px 8px;font-size:11.5px}
 
+.terms{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px}
+.terms ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.terms ul.checklist{list-style:none;padding-left:0}
+.switch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 10px 3px 3px;font-weight:600;font-size:12px}
+.switch span{width:30px;height:18px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);transition:left .2s}
+.switch[aria-pressed="true"] span{background:var(--ok)}
+.switch[aria-pressed="true"] span::after{left:14px}
+.cplist{display:flex;flex-direction:column;gap:6px}
+.cpopt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.cpopt.on{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
+.cpopt small{display:block;color:var(--muted);font-size:12px}
+.cpbox{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--muted);background:var(--surface);font-weight:700;color:var(--ok);line-height:1;padding:0;margin-top:1px}
+.cpbox[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.cpbox:disabled{cursor:default;opacity:.75}
+.cpadd{display:flex;flex-wrap:wrap;gap:6px}
+.cpadd input{flex:1 1 160px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;background:var(--surface);color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:13px;max-width:min(440px,calc(100vw - 32px));z-index:20}
 .foot{color:var(--muted);font-size:12px;max-width:72ch}
 </style>
@@ -258,7 +284,7 @@ tfoot tr.sum td{font-weight:600;font-size:14px;border-top:1px solid var(--ink)}
     </main>
   </div>
 
-  <p class="foot">Prototyp mit Beispieldaten. Firma, Personen und Beträge sind erfunden. Die Chat-Ansicht zeigt, wie Nachrichten über die WhatsApp Business API bei Mitarbeitern und Kunden ankommen würden.</p>
+  <p class="foot">Prototyp mit Beispieldaten. Firma, Personen und Beträge sind erfunden. Die Chat-Ansicht zeigt, wie Nachrichten über die WhatsApp Business API bei Mitarbeitern und Kunden ankommen würden. „Vorlage“ markiert Nachrichten, mit denen die Firma ein Gespräch beginnt: dafür braucht WhatsApp eine von Meta freigegebene Vorlage. Antwortet die Person, sind 24 Stunden lang freie Nachrichten mit Buttons möglich. Buttons haben höchstens 20 Zeichen, PDF und Zahlung öffnen sich als Webseite.</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -282,10 +308,42 @@ const PAST=[
   {r:'R-2026-019', n:'Gäste-WC Yılmaz', k:12, i:9.5}
 ];
 
+/* ---------- KI-Kurzfassung der Bedingungen ---------- */
+const CP_ALL=[
+  {id:'preis', label:'Preis', on:true},
+  {id:'widerruf', label:'Widerruf und früherer Beginn', on:true, mandatory:true, text:'Sie können 14 Tage lang widerrufen. Der Termin am 9.12. liegt in dieser Frist. Beginnen wir auf Ihren Wunsch früher und Sie widerrufen danach, zahlen Sie die bis dahin geleistete Arbeit.', btn:'Ja, am 9.12. starten', me:'Ja, am 9.12. starten'},
+  {id:'haftung', label:'Gewährleistung und Haftung', on:true, text:'5 Jahre Gewährleistung auf die Installation. Bei leichter Fahrlässigkeit haften wir nur für typische, vorhersehbare Schäden. Bei Personenschäden und grober Fahrlässigkeit haften wir voll.'},
+  {id:'zahlung', label:'Zahlung', text:'Die Rechnung ist 14 Tage nach Erhalt fällig, ohne Abzug. Sie können per Überweisung, Lastschrift oder Karte zahlen.'},
+  {id:'zugang', label:'Termin und Zugang', text:'Am 9.12. ab 7:00 Uhr brauchen wir Zugang zum Bad und zum Sicherungskasten. Im Bad ist der Strom dann bis etwa 16 Uhr abgeschaltet.'},
+  {id:'nachtrag', label:'Zusätzliche Arbeiten', text:'Arbeiten, die nicht im Angebot stehen, machen wir nur mit Ihrer Zustimmung. Dafür bekommen Sie vorher einen Nachtrag hier im Chat.'},
+  {id:'entsorgung', label:'Entsorgung', text:'Alte Steckdosen, Kabel und Verpackung nehmen wir mit und entsorgen sie. Das ist im Preis enthalten.'}
+];
+const defCfg = () => ({on:true, sel:CP_ALL.filter(c=>c.on).map(c=>c.id), custom:[]});
+let KP=[];
+function buildKP(){
+  const list = S.cfg.on ? [...CP_ALL.filter(c=>S.cfg.sel.includes(c.id)), ...S.cfg.custom] : CP_ALL.filter(c=>c.mandatory);
+  return list.map((c,i)=>({id:c.id, label:c.label, t:(i+1)+' von '+list.length+' · '+c.label,
+    text: c.id==='preis' ? 'Wir rechnen nach Aufwand ab, geschätzt '+h1(C.h)+' Stunden. Wird es mehr als 10 % mehr, fragen wir Sie vorher.' : c.text,
+    btn:c.btn||'Verstanden', me:c.me||'Verstanden'}));
+}
+const tm = n => '11:'+String(31+n).padStart(2,'0');
+const kpText = i => KP[i].text;
+const kpLabel = i => KP[i].label;
+const has = e => S.cust.includes(e);
+const kpDone = () => S.cust.filter(e=>e==='kp').length;
+const terms = () => [
+  'Abrechnung nach Aufwand, geschätzt '+h1(C.h)+' Stunden. Mehr als 10 % darüber nur nach Rücksprache mit Ihnen.',
+  'Gewährleistung: 5 Jahre auf die Elektroinstallation (gesetzliche Frist für Arbeiten am Gebäude).',
+  'Haftung: bei leichter Fahrlässigkeit auf typische, vorhersehbare Schäden begrenzt. Unbegrenzt bei Vorsatz, grober Fahrlässigkeit und Personenschäden.',
+  'Zahlung: 14 Tage nach Rechnung, ohne Abzug.',
+  'Widerrufsrecht: 14 Tage. Ein früherer Arbeitsbeginn nur, wenn Sie ihn ausdrücklich wünschen.',
+  'Angebot gültig bis 15.12.2026.'
+];
+
 /* ---------- Auftrag: Ablauf ---------- */
 const NEXT = [
-  {who:'Büro', role:'office', text:'Das Angebot kommt aus dem Preisbaukasten. Prüfen und per WhatsApp an die Kundin senden.'},
-  {who:'Kundin', role:'customer', text:'Frau Müller bekommt das Angebot im Chat. Auf „Annehmen“ tippen.'},
+  {who:'Büro', role:'office', text:'Die KI hat die Bedingungen für die Kundin zusammengefasst. Kurzfassung prüfen und freigeben, dann per WhatsApp senden.'},
+  {who:'Kundin', role:'customer', text:'Frau Müller tippt „Kurzfassung zeigen“, öffnet das PDF über den Link und bestätigt dann die Punkte, die das Büro ausgewählt hat. Unten im Chat kann sie Fragen stellen. Erst danach erscheint „Annehmen“.'},
   {who:'Büro', role:'office', text:'Auftrag angenommen. Jetzt das Team einplanen.'},
   {who:'Mitarbeiter', role:'worker', text:'Piotr bekommt den Einsatz per WhatsApp. Mit „Passt“ bestätigen.'},
   {who:'Mitarbeiter', role:'worker', text:'Einsatztag, 7:02 Uhr. Piotr schreibt „Start“ zum Einstempeln.'},
@@ -318,7 +376,7 @@ const PLAN_NEXT=[
 
 /* ---------- Zustand ---------- */
 const defQty=()=>Object.fromEntries(BLOCKS.map(b=>[b.id,b.def]));
-const S = {view:'flow', step:0, tab:'customer', photo:false, sheet:false, pay:''};
+const S = {view:'flow', step:0, tab:'customer', photo:false, web:null, pay:'', sumOk:false, cust:[], cfg:defCfg()};
 const B = {qty:defQty(), filter:'alle', rate:58, learned:false};
 const P = {step:0};
 
@@ -355,7 +413,7 @@ function workerMsgs(){
   const s=S.step, m=[];
   if(s<3) return m;
   m.push({sep:'Dienstag, 1. Dezember'});
-  m.push({who:'bot', t:'11:52', text:'Hallo Piotr 👋 Neuer Einsatz:\n\n🔧 Elektroinstallation Badsanierung\n📅 Mi, 9. Dezember, 7:00 Uhr\n📍 Rosenstraße 12, Stuttgart\n👷 Mit dir: Ahmet Y.\n\nPasst das für dich?',
+  m.push({who:'bot', t:'11:52', tpl:true, text:'Hallo Piotr 👋 Neuer Einsatz:\n\n🔧 Elektroinstallation Badsanierung\n📅 Mi, 9. Dezember, 7:00 Uhr\n📍 Rosenstraße 12, Stuttgart\n👷 Mit dir: Ahmet Y.\n\nPasst das für dich?',
     buttons:[['Passt','confirm'],['Geht nicht','decline']], live:s===3});
   if(s>=4){
     m.push({who:'me', t:'12:05', text:'Passt'});
@@ -363,7 +421,7 @@ function workerMsgs(){
   }
   if(s>=5){
     m.push({sep:'Mittwoch, 9. Dezember'});
-    m.push({who:'bot', t:'06:30', text:'Guten Morgen Piotr ☀️ Heute: Badsanierung Müller, Rosenstraße 12. Schreib „Start“, wenn du loslegst.'});
+    m.push({who:'bot', t:'06:30', tpl:true, text:'Guten Morgen Piotr ☀️ Heute: Badsanierung Müller, Rosenstraße 12. Schreib „Start“, wenn du loslegst.'});
     m.push({who:'me', t:'07:02', text:'Start'});
     m.push({who:'bot', t:'07:02', text:'✅ Eingestempelt um 07:02\nAuftrag: Badsanierung Müller\nGute Schicht!'});
     if(S.photo){
@@ -385,7 +443,7 @@ function workerMsgs(){
 function ahmetMsgs(){
   const m=[];
   m.push({sep:'Donnerstag, 10. Dezember'});
-  m.push({who:'bot', t:'06:00', text:'Guten Morgen Ahmet ☀️ Heute: Küche Becker, Lindenweg 4, mit Piotr.\nSchreib „Start“, wenn du loslegst.'});
+  m.push({who:'bot', t:'06:00', tpl:true, text:'Guten Morgen Ahmet ☀️ Heute: Küche Becker, Lindenweg 4, mit Piotr.\nSchreib „Start“, wenn du loslegst.'});
   if(P.step>=1){
     m.push({who:'me', t:'06:12', text:'krank 🤒'});
     m.push({who:'bot', t:'06:12', text:'Gute Besserung, Ahmet! Ich habe dich für heute abgemeldet und das Büro informiert. Du musst niemanden anrufen.\n\nSag einfach Bescheid, wenn du wieder fit bist.'});
@@ -397,9 +455,33 @@ function customerMsgs(){
   const s=S.step, m=[];
   if(s<1) return m;
   m.push({sep:'Dienstag, 1. Dezember'});
-  m.push({who:'bot', t:'09:14', kind:'doc', doc:['Angebot A-2026-041.pdf', eur(OT.gross)+' brutto · 1 Seite'],
-    text:'Guten Tag Frau Müller, hier ist Ihr Angebot von Elektro Weber für die Elektroinstallation im Bad.\n\nSie können es direkt hier annehmen.',
-    buttons:[['Annehmen','accept'],['Frage stellen','question']], live:s===1});
+  m.push({who:'bot', t:'09:14', tpl:true, kind:'doc', doc:['Angebot A-2026-041.pdf', eur(OT.gross)+' brutto · 4 Seiten inkl. AGB'],
+    text:'Guten Tag Frau Müller, hier ist Ihr Angebot A-2026-041 von Elektro Weber für die Elektroinstallation im Bad. Möchten Sie eine kurze Zusammenfassung der wichtigsten Bedingungen?',
+    buttons:[['Kurzfassung zeigen','sum'],['Frage stellen','question',false]], live:s===1&&!has('sum')});
+  const kpMsg = i => ({who:'bot', t:tm(i), text:'✅ Punkt '+KP[i].t+'\n\n'+kpText(i),
+    buttons: KP[i].id==='widerruf' ? [[KP[i].btn,'kp'],['Erst nach 14 Tagen','later',false],['Frage stellen','askHint',false]] : [[KP[i].btn,'kp'],['Frage stellen','askHint',false]], live:false});
+  const kpRefs=[]; let done=0;
+  S.cust.forEach(e=>{
+    if(e==='sum'){
+      m.push({who:'me', t:'11:29', text:'Kurzfassung zeigen'});
+      m.push({who:'bot', t:'11:29', text:'📋 Kurzfassung der wichtigsten Bedingungen:\n\n'+terms().map(t=>'• '+t).join('\n')+'\n\n⚠️ Diese Kurzfassung wurde mit KI erstellt und ist nicht verbindlich. Verbindlich ist nur das Angebot. Bitte öffnen Sie es über den Link, bevor Sie annehmen.',
+        buttons:[['PDF öffnen','pdf',true,'url']], live:s===1&&!has('pdf')});
+    } else if(e==='pdf'){
+      m.push({who:'bot', t:'11:31', text:'Danke! Bevor Sie annehmen, gehe ich kurz '+(KP.length===1?'einen wichtigen Punkt':'die '+KP.length+' wichtigsten Punkte')+' mit Ihnen durch.'});
+      const k=kpMsg(0); kpRefs.push(k); m.push(k);
+    } else if(e==='kp'){
+      m.push({who:'me', t:tm(1+done), text:KP[done].me}); done++;
+      if(done<KP.length){ const k=kpMsg(done); kpRefs.push(k); m.push(k); }
+      else m.push({who:'bot', t:tm(1+KP.length), text:'Danke, Sie haben alle wichtigen Punkte bestätigt. Sie können das Angebot jetzt annehmen.', buttons:[['Annehmen','accept']], live:s===1});
+    } else if(e==='q1'){
+      m.push({who:'me', t:'11:32', text:'Was passiert, wenn es länger dauert?'});
+      m.push({who:'bot', t:'11:32', text:'Laut Angebot, Abschnitt 4: Zeichnet sich ab, dass die geschätzten '+h1(C.h)+' Stunden um mehr als 10 % überschritten werden, meldet sich Elektro Weber vorher bei Ihnen. Ohne Ihre Zustimmung wird darüber hinaus nicht gearbeitet.\n\n📄 Quelle: Angebot A-2026-041, Abschnitt 4\n🤖 KI-Antwort aus dem Vertragstext'});
+    } else if(e==='q2'){
+      m.push({who:'me', t:'11:33', text:'Ist der Preis fair?'});
+      m.push({who:'bot', t:'11:33', text:'Dazu kann ich nichts sagen. Ich erkläre nur, was im Angebot steht. Ich habe Ihre Frage an Elektro Weber weitergeleitet, die Antwort kommt hier in den Chat.\n\n🙋 An das Büro weitergeleitet'});
+    }
+  });
+  if(s===1 && done<KP.length && kpRefs[done]) kpRefs[done].live=true;
   if(s>=2){
     m.push({who:'me', t:'11:40', text:'Annehmen'});
     m.push({who:'bot', t:'11:40', text:'Vielen Dank! Ihr Auftrag ist bestätigt. Wir melden uns gleich mit dem Termin.'});
@@ -407,7 +489,7 @@ function customerMsgs(){
   if(s>=3) m.push({who:'bot', t:'11:52', text:'📅 Termin: Mi, 9. Dezember, ab 7:00 Uhr\n👷 Es kommen Piotr K. und Ahmet Y.'});
   if(s>=7){
     m.push({sep:'Mittwoch, 9. Dezember'});
-    m.push({who:'bot', t:'15:33', text:'Stundenzettel für heute:\n\n👷 Piotr K.  07:02–15:32  8,0 h\n👷 Ahmet Y.  06:58–15:28  8,0 h\n🔩 3× Steckdose, 10 m Kabel\n\nSumme: 16,0 Stunden\nBitte bestätigen Sie die Arbeitszeit.',
+    m.push({who:'bot', t:'15:33', tpl:true, text:'Stundenzettel für heute:\n\n👷 Piotr K.  07:02–15:32  8,0 h\n👷 Ahmet Y.  06:58–15:28  8,0 h\n🔩 3× Steckdose, 10 m Kabel\n\nSumme: 16,0 Stunden\nBitte bestätigen Sie die Arbeitszeit.',
       buttons:[['Bestätigen','custConfirm'],['Rückfrage','custQuery']], live:s===7});
   }
   if(s>=8){
@@ -418,11 +500,10 @@ function customerMsgs(){
     m.push({sep:'Donnerstag, 10. Dezember'});
     m.push({who:'bot', t:'08:11', kind:'doc', doc:['Rechnung R-2026-112.pdf', eur(BT.gross)+' · fällig 24.12.'],
       text:'Ihre Rechnung ist da. Die E-Rechnung haben wir zusätzlich per E-Mail geschickt.',
-      buttons:[['Jetzt bezahlen','openPay']], live:s===10});
+      buttons:[['Jetzt bezahlen','openPay',true,'url']], live:s===10});
   }
   if(s>=11){
-    m.push({who:'me', t:'19:22', text:'Bezahlt per '+S.pay});
-    m.push({who:'bot', t:'19:23', text:'✅ Zahlung über '+eur(BT.gross)+' eingegangen. Vielen Dank, Frau Müller!'});
+    m.push({who:'bot', t:'19:23', tpl:true, text:'✅ Zahlung über '+eur(BT.gross)+' per '+S.pay+' eingegangen. Vielen Dank, Frau Müller!'});
   }
   return m;
 }
@@ -437,8 +518,15 @@ function msgHTML(m){
   if(m.kind==='voice') inner+=`<div class="voice"><span class="play"></span><span class="wave">${wave()}</span><span class="num" style="font-size:11px">0:07</span></div><div class="transcript">${esc(m.text)}</div>`;
   else inner+=esc(m.text);
   let btns='';
-  if(m.buttons) btns=`<div class="bubble-btns">${m.buttons.map(([l,a])=>`<button class="bubble-btn${m.live?' live':''}" data-action="${a}" ${m.live?'':'disabled'}>${esc(l)}</button>`).join('')}</div>`;
-  return `<div class="msg ${m.who}"><div class="bubble">${inner}<span class="time">${m.t}${m.who==='me'?' ✓✓':''}</span></div>${btns}</div>`;
+  if(m.buttons){
+    if(m.buttons.length>3) console.warn('WhatsApp erlaubt max. 3 Antwort-Buttons', m.buttons);
+    btns=`<div class="bubble-btns">${m.buttons.map(([l,a,hl,kind])=>{
+      if(l.length>20) console.warn('Button-Text über 20 Zeichen:', l);
+      const url=kind==='url', en=m.live||url;
+      return `<button class="bubble-btn${url?' url':''}${m.live&&hl!==false?' live':''}" data-action="${a}" ${en?'':'disabled'}>${url?'↗ ':''}${esc(l)}</button>`;
+    }).join('')}</div>`;
+  }
+  return `<div class="msg ${m.who}"><div class="bubble">${inner}<span class="time">${m.tpl?'<span class="tpl" title="Die Firma schreibt zuerst: dafür braucht WhatsApp eine von Meta freigegebene Vorlage">Vorlage</span>':''}${m.t}${m.who==='me'?' ✓✓':''}</span></div>${btns}</div>`;
 }
 
 function nextRole(){
@@ -453,21 +541,33 @@ function renderPhone(){
   let chips='';
   if(tab==='worker' && S.step===4) chips=`<button class="chip live" data-action="start">Start</button>`;
   if(tab==='worker' && S.step===5) chips=(S.photo?'':`<button class="chip" data-action="photo">📷 Foto senden</button>`)+`<button class="chip live" data-action="voice">🎤 Sprachnachricht: „Feierabend …“</button>`;
+  if(tab==='customer' && S.step===1 && has('pdf')) chips=(has('q1')?'':`<button class="chip quiet" data-action="q1">❓ Was passiert, wenn es länger dauert?</button>`)+(has('q2')?'':`<button class="chip quiet" data-action="q2">❓ Ist der Preis fair?</button>`);
   if(tab==='ahmet' && P.step===0) chips=`<button class="chip quiet" data-action="ahmetStart">Start</button><button class="chip live" data-action="sick">krank</button>`;
   const emptyTxt = tab==='worker'?'Noch keine Nachrichten. Piotr hört erst von uns, wenn er eingeplant ist.':'Noch keine Nachrichten. Das Angebot ist noch im Büro.';
   const body = msgs.length ? msgs.map(msgHTML).join('') : `<div class="daysep">${emptyTxt}</div>`;
-  let sheet='';
-  if(S.sheet && tab==='customer') sheet=`<div class="sheet"><div class="sheet-in" role="dialog" aria-label="Rechnung bezahlen">
-    <small style="color:var(--muted)">Rechnung R-2026-112 · Elektro Weber GmbH</small>
-    <div class="amount">${eur(BT.gross)}</div>
-    <button class="payopt" data-action="pay" data-m="Überweisung (GiroCode)"><span><b>Überweisung mit GiroCode</b><small>Code in der Banking-App scannen</small></span><span class="giro" aria-hidden="true"></span></button>
-    <button class="payopt" data-action="pay" data-m="SEPA-Lastschrift"><span><b>SEPA-Lastschrift</b><small>Einmal IBAN angeben, fertig</small></span><span aria-hidden="true">›</span></button>
-    <button class="payopt" data-action="pay" data-m="Karte"><span><b>Kreditkarte</b><small>Visa, Mastercard</small></span><span aria-hidden="true">›</span></button>
-    <button class="btn" data-action="closePay">Abbrechen</button></div></div>`;
+  const bar = url => `<div class="webbar"><span aria-hidden="true">🔒</span><span class="url">${url}</span><button class="btn" data-action="closeWeb">Fertig</button></div>`;
+  let web='';
+  if(S.web==='pdf' && tab==='customer') web=`<div class="web" role="dialog" aria-label="Angebot im Browser">${bar('stundenwerk.app/a/7Kq2xF9')}
+    <div class="webbody">
+      <div class="pdfpage"><b>Angebot A-2026-041</b><small>Elektro Weber GmbH · Seite 1 von 4</small><div class="lines"><i></i><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i></div>
+        <b>4. Abrechnung und Mehraufwand</b><div class="lines"><i></i><i style="width:80%"></i></div>
+        <b>6. Gewährleistung und Haftung</b><div class="lines"><i></i><i></i><i style="width:60%"></i></div>
+        <b>8. Widerrufsbelehrung</b><div class="lines"><i></i><i style="width:75%"></i></div></div>
+      <p class="source">Eine eigene Seite mit persönlichem Link. Das Öffnen wird mit Uhrzeit gespeichert. Ob alles gelesen wurde, kann niemand messen. Deshalb folgt der Verständnis-Check.</p>
+    </div></div>`;
+  if(S.web==='pay' && tab==='customer') web=`<div class="web" role="dialog" aria-label="Rechnung bezahlen">${bar('stundenwerk.app/zahlen/R-2026-112')}
+    <div class="webbody">
+      <small style="color:var(--muted)">Rechnung R-2026-112 · Elektro Weber GmbH</small>
+      <div class="amount">${eur(BT.gross)}</div>
+      <button class="payopt" data-action="pay" data-m="Überweisung (GiroCode)"><span><b>Überweisung mit GiroCode</b><small>Code in der Banking-App scannen</small></span><span class="giro" aria-hidden="true"></span></button>
+      <button class="payopt" data-action="pay" data-m="SEPA-Lastschrift"><span><b>SEPA-Lastschrift</b><small>Einmal IBAN angeben, fertig</small></span><span aria-hidden="true">›</span></button>
+      <button class="payopt" data-action="pay" data-m="Karte"><span><b>Kreditkarte</b><small>Visa, Mastercard</small></span><span aria-hidden="true">›</span></button>
+      <p class="source">Zahlungsseite im Browser. WhatsApp selbst kann in Deutschland keine Zahlungen abwickeln.</p>
+    </div></div>`;
   document.getElementById('screen').innerHTML=`
     <div class="chathead"><div class="avatar">EW</div><div><b>Elektro Weber</b><span>Firmenkonto · automatische Antworten</span></div></div>
     <div class="msgs" id="msgs">${body}</div>
-    <div class="composer">${chips?`<div class="chips">${chips}</div>`:''}<div class="fakeinput">${chips?'Tippe auf einen Vorschlag':'Nachricht'}</div></div>${sheet}`;
+    <div class="composer">${chips?`<div class="democap">Demo-Eingabe. In WhatsApp wird das frei getippt oder gesprochen.</div><div class="chips">${chips}</div>`:''}<div class="fakeinput">Nachricht</div></div>${web}`;
   const el=document.getElementById('msgs'); el.scrollTop=el.scrollHeight;
   const next=nextRole();
   [['worker','tab-worker'],['ahmet','tab-ahmet'],['customer','tab-customer']].forEach(([r,id])=>{
@@ -491,6 +591,28 @@ function logHTML(items, emptyText){
     ${items.length?`<ul class="log">${items.map(l=>`<li><time>${l[0]}</time><span>${esc(l[1])}</span></li>`).join('')}</ul>`:`<p class="empty">${emptyText}</p>`}</section>`;
 }
 
+/* ---------- Verständnis-Check einstellen ---------- */
+function cfgHTML(){
+  const c=S.cfg, n=KP.length;
+  const opt = (cp,custom) => {
+    const on = cp.mandatory || (c.on && (custom || c.sel.includes(cp.id)));
+    const dis = cp.mandatory || !c.on;
+    const desc = cp.id==='preis' ? 'Abrechnung nach Aufwand, geschätzte Stunden, was bei Überschreitung passiert' : cp.text;
+    return `<div class="cpopt${on?' on':''}">
+      <button class="cpbox" data-cp="${cp.id}" aria-pressed="${on}" ${dis?'disabled':''} aria-label="${esc(cp.label)} ${on?'abwählen':'auswählen'}">${on?'✓':''}</button>
+      <div><b>${esc(cp.label)}</b>${cp.mandatory?' <span class="pill mute">Pflicht</span>':''}${custom?' <span class="pill info">Eigener Punkt</span>':''}<small>${esc(desc)}</small>${cp.mandatory?'<small>Pflicht, weil der Termin in der Widerrufsfrist liegt und die Kundin dem früheren Beginn zustimmen muss.</small>':''}</div>
+      ${custom&&c.on?`<button class="btn" data-cprm="${cp.id}">Entfernen</button>`:'<span></span>'}
+    </div>`;
+  };
+  return `<div class="terms">
+    <div class="cardhead"><b>Verständnis-Check einstellen</b><button class="switch" data-action="cfgToggle" aria-pressed="${c.on}"><span></span>${c.on?'An':'Aus'}</button></div>
+    <div class="source">${c.on?`<b>${n} Punkte</b> geht der Bot mit der Kundin durch (mindestens 2). Vorschläge der KI aus diesem Angebot:`:'Aus: Der Bot fragt nur den Pflichtpunkt ab.'}</div>
+    <div class="cplist">${CP_ALL.map(cp=>opt(cp,false)).join('')}${c.custom.map(cp=>opt(cp,true)).join('')}</div>
+    ${c.on?`<div class="cpadd"><input id="cpTitle" placeholder="Eigener Punkt, z. B. Parken" aria-label="Titel des eigenen Punkts"><input id="cpText" placeholder="Text für die Kundin" aria-label="Text für die Kundin"><button class="btn" data-action="cpAdd">Hinzufügen</button></div>`:''}
+    <div class="actions"><button class="btn" data-action="cfgDefault">Als Standard für alle Angebote speichern</button></div>
+  </div>`;
+}
+
 /* ---------- Ansicht: Auftrag ---------- */
 function flowHTML(){
   const s=S.step, st=STAGE_OF[s];
@@ -501,7 +623,23 @@ function flowHTML(){
     <div class="tags"><span class="tag">#elektro</span><span class="tag">#bad</span><span class="tag">#altbau</span></div>
     <div class="source">Aus dem <b>Preisbaukasten</b>: ${BLOCKS.filter(b=>B.qty[b.id]).length} Bausteine, Vorlage <b>R-2025-118 · Bad Schmidt</b> (91 % ähnlich).</div>
     ${rowsHTML(C.rows,OT)}
-    ${s===0?`<div class="actions"><button class="btn primary pulse" data-action="sendOffer">Per WhatsApp an Fr. Müller senden</button><button class="btn" data-view="price">Im Preisbaukasten bearbeiten</button><span class="note">+49 151 •••• 2207</span></div>`:''}
+    <div class="terms">
+      <div class="cardhead"><b>Kurzfassung der Bedingungen für die Kundin</b>${S.sumOk||s>0?'<span class="pill ok">Vom Büro geprüft</span>':'<span class="pill warn">KI-Entwurf, bitte prüfen</span>'}</div>
+      <ul>${terms().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+      <div class="source">Von der KI erstellt aus AGB und Angebotstext (Abschnitte 4–7). Die Kundin sieht dazu den Hinweis: „Mit KI erstellt, nicht verbindlich. Verbindlich ist nur das PDF.“</div>
+    </div>
+    ${s===0?cfgHTML():''}
+    ${s>=1?`<div class="terms">
+      <div class="cardhead"><b>Verständnis-Check der Kundin</b>${kpDone()===KP.length?'<span class="pill ok">Alle Punkte bestätigt</span>':has('pdf')?`<span class="pill info">${kpDone()} von ${KP.length} bestätigt</span>`:'<span class="pill mute">PDF noch nicht geöffnet</span>'}</div>
+      <ul class="checklist">
+        <li>${has('sum')?'✓':'○'} Kurzfassung angefordert${has('sum')?' <span class="source">11:29</span>':''}</li>
+        <li>${has('pdf')?'✓':'○'} PDF über den Link geöffnet${has('pdf')?' <span class="source">11:31 · messbar ist „geöffnet“, nicht „gelesen“</span>':''}</li>
+        ${KP.map((k,i)=>`<li>${i<kpDone()?'✓':'○'} ${esc(kpLabel(i))}${i<kpDone()?' <span class="source">bestätigt '+tm(1+i)+(KP[i].id==='widerruf'?', früherer Beginn gewünscht':'')+'</span>':''}</li>`).join('')}
+      </ul>
+      ${has('q1')?`<div class="source">Frage: „Was passiert, wenn es länger dauert?“ → <b>KI hat aus Abschnitt 4 geantwortet</b></div>`:''}
+      ${has('q2')?`<div class="actions"><span class="source">Frage: „Ist der Preis fair?“ → <b>ans Büro weitergeleitet</b>, die KI beantwortet so etwas nicht</span><button class="btn" data-action="replyQ">Antworten</button></div>`:''}
+    </div>`:''}
+    ${s===0?`<div class="actions">${S.sumOk?`<button class="btn primary pulse" data-action="sendOffer">Per WhatsApp an Fr. Müller senden</button>`:`<button class="btn primary pulse" data-action="approveSummary">Kurzfassung geprüft, freigeben</button><button class="btn" disabled>Senden</button>`}<button class="btn" data-view="price">Im Preisbaukasten bearbeiten</button></div>`:''}
   </section>`;
 
   const pst = n => {
@@ -556,9 +694,19 @@ function flowHTML(){
     </section>`;
   }
 
+  const dyn=[]; let kd=0;
+  S.cust.forEach(e=>{
+    if(e==='sum') dyn.push([1,'Di 1.12. 11:29','Fr. Müller hat die Kurzfassung angefordert. Ab jetzt 24 Stunden freie Nachrichten möglich']);
+    if(e==='pdf') dyn.push([1,'Di 1.12. 11:31','Fr. Müller hat das PDF über ihren persönlichen Link geöffnet']);
+    if(e==='kp'){ dyn.push([1,'Di 1.12. '+tm(1+kd),'Punkt bestätigt: '+kpLabel(kd)+(KP[kd].id==='widerruf'?' (früherer Beginn gewünscht)':'')]); kd++; }
+    if(e==='q1') dyn.push([1,'Di 1.12. 11:32','Frage von der KI beantwortet (Quelle: Angebot, Abschnitt 4)']);
+    if(e==='q2') dyn.push([1,'Di 1.12. 11:33','Frage ans Büro weitergeleitet: „Ist der Preis fair?“']);
+  });
   const LOG=[
-    [1,'Di 1.12. 09:14','Angebot A-2026-041 per WhatsApp an Fr. Müller gesendet'],
-    [2,'Di 1.12. 11:40','Fr. Müller hat das Angebot im Chat angenommen'],
+    [1,'Di 1.12. 09:12','KI-Kurzfassung der Bedingungen geprüft und freigegeben (S. Weber)'],
+    [1,'Di 1.12. 09:14','Angebot A-2026-041 als WhatsApp-Vorlage an Fr. Müller gesendet'],
+    ...dyn,
+    [2,'Di 1.12. 11:40','Fr. Müller hat angenommen. Gespeichert: PDF-Version, bestätigte Punkte, Fragen und Antworten, Uhrzeit, Telefonnummer'],
     [3,'Di 1.12. 11:52','Piotr K. und Ahmet Y. für Mi 9.12. eingeplant'],
     [4,'Di 1.12. 12:05','Piotr K. hat den Einsatz bestätigt'],
     [5,'Mi 9.12. 06:58','Ahmet Y. eingestempelt („start“)'],
@@ -745,7 +893,7 @@ function renderOffice(){
   document.getElementById('office').innerHTML = S.view==='price'?priceHTML() : S.view==='plan'?planHTML() : flowHTML();
 }
 function render(){
-  C=calc(); OT=C.t; BT=totals(billRows());
+  C=calc(); OT=C.t; BT=totals(billRows()); KP=buildKP();
   renderViews(); renderGuide(); renderPhone(); renderOffice();
 }
 let toastT;
@@ -758,17 +906,39 @@ function go(step){ S.step=step; render(); followPhone(); }
 
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]'); if(tb){S.tab=tb.dataset.tab;render();return}
-  const vw=e.target.closest('[data-view]'); if(vw){S.view=vw.dataset.view;S.sheet=false;render();window.scrollTo({top:0,behavior:'smooth'});followPhone();return}
+  const vw=e.target.closest('[data-view]'); if(vw){S.view=vw.dataset.view;S.web=null;render();window.scrollTo({top:0,behavior:'smooth'});followPhone();return}
   const qb=e.target.closest('[data-qty]'); if(qb){ if(S.step>0) return; const id=qb.dataset.id; B.qty[id]=Math.max(0,(B.qty[id]||0)+Number(qb.dataset.qty)); render(); return }
+  const cpb=e.target.closest('[data-cp]'); if(cpb){
+    if(S.step>0) return; const id=cpb.dataset.cp, sel=S.cfg.sel;
+    if(sel.includes(id)){ if(KP.length<=2){toast('Mindestens 2 Punkte. Oder den Check ausschalten.');return} S.cfg.sel=sel.filter(x=>x!==id) }
+    else S.cfg.sel=[...sel,id];
+    render(); return }
+  const rmb=e.target.closest('[data-cprm]'); if(rmb){
+    if(S.step>0) return; if(KP.length<=2){toast('Mindestens 2 Punkte. Oder den Check ausschalten.');return}
+    S.cfg.custom=S.cfg.custom.filter(x=>x.id!==rmb.dataset.cprm); render(); return }
   const fb=e.target.closest('[data-filter]'); if(fb){B.filter=fb.dataset.filter;render();return}
   const rb=e.target.closest('[data-rate]'); if(rb){ if(S.step>0) return; B.rate=Math.min(90,Math.max(40,B.rate+Number(rb.dataset.rate))); render(); return }
   const b=e.target.closest('[data-action]'); if(!b) return;
   const a=b.dataset.action, s=S.step;
   const at=(n,fn)=>{ if(s===n) fn() };
   switch(a){
-    case 'reset': Object.assign(S,{view:'flow',step:0,tab:'customer',photo:false,sheet:false,pay:''}); Object.assign(B,{qty:defQty(),filter:'alle',rate:58,learned:false}); P.step=0; render(); toast('Demo zurückgesetzt'); break;
-    case 'sendOffer': at(0,()=>go(1)); break;
-    case 'accept': at(1,()=>go(2)); break;
+    case 'reset': Object.assign(S,{view:'flow',step:0,tab:'customer',photo:false,web:null,pay:'',sumOk:false,cust:[],cfg:defCfg()}); Object.assign(B,{qty:defQty(),filter:'alle',rate:58,learned:false}); P.step=0; render(); toast('Demo zurückgesetzt'); break;
+    case 'sendOffer': at(0,()=>{ if(S.sumOk) go(1) }); break;
+    case 'approveSummary': if(s===0){S.sumOk=true;render();toast('Kurzfassung freigegeben. Jetzt kann das Angebot raus.')} break;
+    case 'sum': if(s===1&&!has('sum')){S.cust.push('sum');render()} break;
+    case 'pdf': if(s>=1&&has('sum')){ if(s===1&&!has('pdf')) S.cust.push('pdf'); S.web='pdf'; render(); } break;
+    case 'kp': if(s===1&&has('pdf')&&kpDone()<KP.length){S.cust.push('kp');render()} break;
+    case 'later': toast('Dann würde die Planung den Termin auf nach dem 15.12. legen. Die Demo bleibt beim 9.12.'); break;
+    case 'askHint': toast('Unten im Chat eine Frage antippen. Im echten Produkt tippt oder spricht die Kundin ihre Frage frei.'); break;
+    case 'q1': case 'q2': if(s===1&&has('pdf')&&!has(a)){S.cust.push(a);render()} break;
+    case 'cfgToggle': if(s===0){S.cfg.on=!S.cfg.on;render()} break;
+    case 'cpAdd': if(s===0){
+      const ti=document.getElementById('cpTitle').value.trim(), tx=document.getElementById('cpText').value.trim();
+      if(!ti||!tx){toast('Bitte Titel und Text für die Kundin eingeben.');break}
+      S.cfg.custom.push({id:'c'+Date.now(), label:ti, text:tx}); render(); toast('Punkt hinzugefügt.') } break;
+    case 'cfgDefault': toast('Gespeichert. Neue Angebote starten mit diesen Punkten, und das Büro kann sie pro Angebot ändern.'); break;
+    case 'replyQ': toast('Das Büro antwortet im selben Chat. Frage und Antwort werden zum Angebot gespeichert.'); break;
+    case 'accept': at(1,()=>{ if(kpDone()<KP.length){toast('Bitte zuerst alle Punkte des Verständnis-Checks bestätigen.');return} go(2) }); break;
     case 'question': toast('In der echten Version landet die Frage als Notiz am Angebot, und das Büro antwortet im selben Chat.'); break;
     case 'assign': at(2,()=>go(3)); break;
     case 'confirm': at(3,()=>go(4)); break;
@@ -782,9 +952,9 @@ document.addEventListener('click',e=>{
     case 'custQuery': toast('Die Rückfrage geht ans Büro. Die Stunden bleiben gesperrt, bis sie geklärt ist.'); break;
     case 'approve': at(8,()=>go(9)); break;
     case 'sendInvoice': at(9,()=>go(10)); break;
-    case 'openPay': if(s===10){S.sheet=true;render()} break;
-    case 'closePay': S.sheet=false; render(); break;
-    case 'pay': if(s===10){S.pay=b.dataset.m;S.sheet=false;go(11)} break;
+    case 'openPay': if(s===10){S.web='pay';render()} else if(s>10) toast('Diese Rechnung ist bereits bezahlt.'); break;
+    case 'closeWeb': S.web=null; render(); break;
+    case 'pay': if(s===10){S.pay=b.dataset.m;S.web=null;go(11)} break;
     case 'learn': if(s===0){B.learned=true;render();toast('Zeitansatz aktualisiert. Gilt ab jetzt für alle neuen Angebote.')} break;
     case 'ahmetStart': toast('In dieser Szene ist Ahmet krank. Tippe auf „krank“.'); break;
     case 'sick': if(P.step===0){P.step=1;S.view='plan';render()} break;
