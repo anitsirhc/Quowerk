@@ -42,6 +42,6 @@ Der Kunde sieht: Anfrage erhalten → In Bearbeitung → Angebot erhalten → An
 - einzelne Schritte ein- oder ausschalten (z. B. die unverbindliche Vorabinfo)
 - Statusnachrichten an Kunden und Mitarbeiter bearbeiten
 
-Rechtlich nötige Schritte bleiben fest, z. B. das Angebot vor der verbindlichen Arbeitsanfrage und die Nennung der Mitarbeiter vor dem Einsatz (AÜG).
+Pflichtschritte bleiben fest: die Nennung der Mitarbeiter vor dem Einsatz (AÜG, rechtlich noch zu prüfen) und die Schritte, die Planung, Angebot und Rechnung brauchen.
 
 Alle Firmen, Personen und Beträge im Prototyp sind erfunden.
