@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stundenwerk Ablauf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm work tool, clear German, no hype.
+   IDEA: an intake sheet that is read by a checker as you fill it in.
+   PICTURE: the form itself, with the AI checker's follow-ups and confirmed brief beside it.
+   COLOUR and TYPE: oxford blue band, white panels, magenta for the result; channel colour per form; Red Hat Display + Text.
+   LAYOUT: tabs for three forms; form column left, checker right; stacks under 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f6,#070f26);--panel:light-dark(#fff,#0f1b3d);--ink:light-dark(#0b1f4b,#e8ecf6);--quiet:light-dark(#55627e,#9aa6c2);
+--line:light-dark(#d5dbe7,#25335a);--band:#0b1f4b;--acc:#e0115f;--accs:light-dark(#fde7ef,#3a0f24);
+--go:light-dark(#17803d,#34c46e);--gotx:light-dark(#fff,#062612);--wa:#128c7e;--was:light-dark(#e7f5f2,#0d2e2a);--tm:#5b5fc7;--tms:light-dark(#ecedfb,#1d1f4a);--warn:light-dark(#9a5b00,#f0b45a);--warns:light-dark(#fff4e0,#33260c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.top{background:var(--band);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px) 0}
+.top h1{font-size:clamp(30px,4.4vw,44px)}
+.top p{max-width:68ch;margin:10px 0 22px;color:#c9d3ea}
+.tabs{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:flex-end}.tgrp{display:flex;flex-direction:column;gap:4px}.tg{font-size:13px;color:#9fb0d6}.trow{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{color:#c9d3ea;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.tabs a small{font-weight:400;font-size:13px;opacity:.85}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 56px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.chan{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 18px;color:#fff;flex-wrap:wrap}
+.chan b{font-family:"Red Hat Display";font-size:18px}.chan span{font-size:13px;opacity:.9}
+form{padding:6px 18px 18px}
+fieldset{border:0;padding:0;margin:16px 0 0}
+legend{font-family:"Red Hat Display";font-weight:700;font-size:17px;padding:0;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f{display:flex;flex-direction:column;gap:4px}.f.full{grid-column:1/-1}
+label{font-weight:600;font-size:14px}
+.req{color:var(--acc)}
+.h{font-size:13px;color:var(--quiet)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,.chip:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.f.miss input,.f.miss select,.f.miss textarea,.f.miss .chips{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:1px solid transparent;border-radius:8px}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;min-height:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);font-size:15px;background:var(--bg)}
+.chip input:checked+span{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.feat{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:10px 12px}
+.feat .full{grid-column:1/-1}
+@media(max-width:560px){.feat{grid-template-columns:minmax(0,1fr)}}
+.feat-head{display:flex;justify-content:space-between;align-items:center;grid-column:1/-1}
+.feat-head b{font-size:14px;color:var(--quiet)}
+button{font:inherit;font-weight:600;border-radius:10px;min-height:44px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button.go{background:var(--go);border-color:var(--go);color:var(--gotx)}button.go:disabled{opacity:1;cursor:default;background:transparent;color:var(--go)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;color:var(--quiet);text-decoration:underline;padding:6px;min-height:36px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.ed{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}.ed.off{opacity:.55}
+.edopt{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.tag{font-size:13px;padding:2px 9px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}.tag.sys{border-color:var(--acc);color:var(--acc)}
+.ck{display:flex;gap:8px;align-items:center;font-weight:500;min-height:44px;cursor:pointer}.ck input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--acc)}
+.modeb{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.pos{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.posrow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:start;margin-bottom:10px;font-weight:400;background:var(--bg)}
+.posrow b{display:block}.posrow.bad{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.more{width:100%;border-style:dashed;color:var(--acc);border-color:var(--acc);background:transparent}
+.flow{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 16px;font-size:13px}.flow li{padding:4px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#c9d3ea}.flow li.on{background:#fff;color:#0b1f4b;font-weight:600}.flow li.done{background:rgba(255,255,255,.16);color:#fff}.flow li.later{opacity:.55}
+.inbox{display:flex;flex-direction:column;gap:10px;padding:16px 18px}
+.rq{display:grid;gap:3px;text-align:start;font-weight:400;padding:14px 16px;background:var(--bg)}.rq b{font-size:17px}
+.pill{justify-self:start;font-size:13px;font-weight:600;padding:2px 10px;border-radius:10px;white-space:nowrap}
+.pill.new{background:var(--accs);color:var(--acc)}.pill.draft{background:var(--warns);color:var(--warn)}.pill.ok{background:light-dark(#e3f4e9,#0d2b19);color:var(--go)}
+.role{border-top:1px solid var(--line);padding:16px 18px}.rhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.rhead h3{font-size:19px}
+.person{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;flex-wrap:wrap}
+.person.gap{border-style:dashed;border-color:var(--warn)}.person.ex{display:block}.person.ex .h{display:block}
+.person select{width:auto;min-width:min(240px,100%)}
+.why{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.why span{font-size:13px;padding:1px 8px;border-radius:8px;background:var(--bg)}
+.crit{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.crit input[type=range]{width:200px;padding:0;border:0;background:none;accent-color:var(--acc)}
+.role details{margin-top:10px}
+.wa{background:light-dark(#e5ddd5,#0b141a);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bubble{background:light-dark(#fff,#1f2c34);border-radius:0 10px 10px 10px;padding:9px 12px;font-size:15px;max-width:94%}
+.bubble .btns{display:flex;border-top:1px solid var(--line);margin-top:8px}.bubble .btns span{flex:1;text-align:center;color:#00a884;font-weight:600;padding-top:6px}
+.log{font-size:13px;color:var(--quiet);margin:6px 0 0;padding-left:18px}
+.over{padding:16px 18px 4px;border-bottom:1px solid var(--line)}
+.pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stage{display:flex;flex-direction:column;align-items:flex-start;gap:0;width:100%;height:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:start;font-weight:400;min-height:44px}
+button.stage{border-color:var(--acc);cursor:pointer}.stage.later{opacity:.55}
+.stage .sn{font-size:12px;color:var(--quiet)}.stage b{font-family:"Red Hat Display";font-size:26px;line-height:1.1}.stage span{font-size:14px;font-weight:600}.stage small{font-size:12px;color:var(--quiet)}
+.sumline{margin:12px 0 8px;font-size:15px}.warnt{color:var(--warn)}
+.av{border-collapse:separate;border-spacing:3px;font-size:13px;min-width:100%}
+.av th{text-align:start;font-weight:600;white-space:nowrap;padding:4px 8px 4px 0}.av th small{display:block;font-weight:400;color:var(--quiet);font-size:12px}
+.av thead th{text-align:center;padding:0 4px}
+.av td{text-align:center;padding:6px 4px;border-radius:6px;min-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.av td.free{background:light-dark(#e3f4e9,#0d2b19);color:var(--go)}.av td.mine{background:var(--acc);color:#fff;font-weight:600}
+.av td.busy{background:light-dark(#e6e9f0,#1e2a4a);color:var(--quiet)}.av td.off{background:var(--warns);color:var(--warn)}.av td.na{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 7px);color:var(--quiet)}
+.legend{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:13px;margin:10px 0 0}.lg{display:inline-flex;align-items:center;gap:6px}.lg::before{content:"";width:14px;height:14px;border-radius:4px}
+.lg.mine::before{background:var(--acc)}.lg.free::before{background:light-dark(#e3f4e9,#0d2b19);border:1px solid var(--go)}.lg.busy::before{background:light-dark(#e6e9f0,#1e2a4a)}.lg.off::before{background:var(--warns);border:1px solid var(--warn)}.lg.na::before{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--line) 3px 5px);border:1px solid var(--line)}
+.sub-h{font-size:14px;color:var(--quiet);margin:14px 0 0;font-weight:600}
+.person .pr{display:flex;flex-direction:column;align-items:flex-end;gap:0}.money{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.pr small{font-size:12px;color:var(--quiet)}
+.person.sub{background:var(--bg)}.why .wt{background:var(--warns);color:var(--warn)}.why .gd{background:light-dark(#e3f4e9,#0d2b19);color:var(--go)}
+.money-t{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}.money-t th{text-align:start;font-weight:400;padding:5px 0;border-bottom:1px solid var(--line)}.money-t td{text-align:end;padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}.money-t .tot th,.money-t .tot td{font-weight:700;border-bottom:0}
+.f.cost{flex-direction:row;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}.f.cost label{font-weight:500}.pct{display:flex;align-items:center;gap:6px;white-space:nowrap}.pct input{width:76px;text-align:end}
+.side{display:flex;flex-direction:column;gap:16px}
+@media(min-width:901px){.side{position:sticky;top:16px}}
+.sec{padding:16px 18px}
+.sec h2{font-size:20px;margin-bottom:10px}
+.meter{display:flex;align-items:baseline;gap:12px}
+.meter .big{font-family:"Red Hat Display";font-weight:700;font-size:clamp(40px,6vw,52px);color:var(--acc);line-height:1}
+.bar{height:10px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--quiet)}.stats b{color:var(--ink);font-size:16px}
+.msgs{display:flex;flex-direction:column;gap:8px}
+.msg{border-radius:4px 12px 12px 12px;padding:9px 12px;font-size:15px;background:var(--bg);border:1px solid var(--line);max-width:95%}
+.msg small{display:block;font-size:13px;font-weight:600;color:var(--quiet)}
+.msg.req small{color:var(--acc)}.msg.warn,.msg.risk{background:var(--warns);border-color:transparent}.msg.warn small,.msg.risk small{color:var(--warn)}
+.msg button{min-height:32px;padding:4px 10px;font-size:13px;margin-top:6px}
+.ok{color:var(--quiet);font-size:15px}
+.sum{background:var(--accs);border-radius:10px;padding:12px 14px;font-size:15px}
+.stamp{font-size:14px;color:var(--quiet);margin-top:8px}
+.note{font-size:13px;color:var(--quiet);margin-top:10px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+pre{background:var(--bg);border-radius:8px;padding:12px;font-size:13px;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.av td.cb{padding:0;max-width:none}.av button.c{width:100%;min-width:84px;min-height:36px;border-radius:6px;padding:4px 6px;font-size:13px;font-weight:600;border:1.5px solid transparent;cursor:pointer}
+.av button.c.f{background:light-dark(#e3f4e9,#0d2b19);color:var(--go);font-weight:400}.av button.c.v{background:var(--accs);color:var(--acc);border-style:dashed;border-color:var(--acc)}.av button.c.b{background:var(--acc);color:#fff}.av button.c:disabled{cursor:default}
+.av tfoot th{color:var(--quiet)}.av td.sum{font-weight:700;font-variant-numeric:tabular-nums}.av td.sum small{display:block;font-weight:400;font-size:11px}.av td.sum.ok{color:var(--go);background:light-dark(#e3f4e9,#0d2b19)}.av td.sum.pl{color:var(--acc);background:var(--accs)}.av td.sum.gap{color:var(--warn);background:var(--warns)}
+.av th .rowall{display:block;font-size:12px;min-height:28px;padding:2px 0;font-weight:400}
+.status .big{font-size:19px;margin:0}.status .big b{font-size:24px}
+.bar2{position:relative;height:12px;border-radius:6px;background:var(--line);margin-top:10px;overflow:hidden}.bar2 i{position:absolute;inset:0 auto 0 0;transition:width .3s}.bar2 i.p{background:repeating-linear-gradient(135deg,var(--accs) 0 6px,color-mix(in srgb,var(--acc) 40%,transparent) 6px 9px)}.bar2 i.c{background:var(--acc)}
+@media(prefers-reduced-motion:reduce){.bar2 i{transition:none}}
+.caps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}.caps li{display:grid;grid-template-columns:1fr auto;gap:0 10px}.caps .bar2{grid-column:1/-1;margin-top:4px;height:8px}
+.lg.cb::before{background:var(--acc)}.lg.cv::before{background:var(--accs);border:1.5px dashed var(--acc)}
+.rfoot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.sumlist{list-style:none;padding:0;margin:6px 0 0}.sumlist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.sumlist .h{display:block}.sumlist .pr{display:flex;flex-direction:column;align-items:flex-end}.sumlist small{font-size:12px}
+.sh{font-size:15px;margin:14px 0 0}.okt{color:var(--go)}.vt{color:var(--acc)}
+.steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:12px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--quiet)}.steps li{display:flex;align-items:center;gap:6px}.steps span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-size:12px}.steps .on{color:var(--ink);font-weight:600}.steps .on span{background:var(--acc);border-color:var(--acc);color:#fff}.steps .done span{background:var(--go);border-color:var(--go);color:#fff}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}.lab{font-weight:600;font-size:14px}
+.cchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cchip{display:inline-flex;align-items:center;gap:2px;padding:2px 2px 2px 12px;border-radius:16px;background:var(--accs);color:var(--acc);font-size:14px;font-weight:600}.cchip button{border:0;background:none;color:inherit;font-size:18px;line-height:1;min-height:32px;min-width:32px;padding:0;border-radius:50%}
+.hit{margin:12px 0 0;font-size:14px;color:var(--quiet)}.hit b{color:var(--ink)}.critsum{font-size:15px}
+.tbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:36px;padding:4px 14px;background:transparent}.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.av th .ra{display:flex;gap:4px}.av th .ra .link{font-size:12px;min-height:28px;padding:2px 6px 2px 0;font-weight:400}
+.av.board tbody th,.av.board tfoot th{white-space:normal;min-width:170px;max-width:220px;position:sticky;left:0;z-index:1;background:var(--panel);padding-inline-end:8px}.av.board thead th:first-child{position:sticky;left:0;z-index:1;background:var(--panel)}
+.av.day button.c{min-width:70px;font-size:12px}.av button.c.part{opacity:.85}
+/* status cells: ? frei (gelb), – geplant, ✓ bestätigt (grün) */
+.av button.c{font-size:18px;font-weight:700;line-height:1}.av button.c small{font-size:11px;font-weight:600;margin-left:2px}
+.av button.c.f{background:light-dark(#fff3c4,#3a3000);color:light-dark(#7a5a00,#f5d76e);border-color:light-dark(#e8c95a,#6b5a10);font-weight:700}
+.av button.c.v{background:var(--accs);color:var(--acc);border-style:dashed;border-color:var(--acc)}
+.av button.c.b{background:var(--go);color:#fff;border-color:var(--go)}.av button.c.part{opacity:1;background-image:linear-gradient(90deg,transparent 0 0)}
+.av td.off{background:light-dark(#eceaf5,#262240);color:light-dark(#5b5480,#b9b2e0)}
+.lg i{font-style:normal;font-weight:700;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:13px}.lg.free::before,.lg.cv::before,.lg.cb::before{display:none}
+.lg.free i{background:light-dark(#fff3c4,#3a3000);color:light-dark(#7a5a00,#f5d76e);border:1px solid light-dark(#e8c95a,#6b5a10)}.lg.cv i{background:var(--accs);color:var(--acc);border:1.5px dashed var(--acc)}.lg.cb i{background:var(--go);color:#fff}
+.lg.off::before{background:light-dark(#eceaf5,#262240);border:1px solid light-dark(#b9b2e0,#5b5480)}
+.av td.sum.gap{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 1.5px var(--warn)}
+.bar2 i.c{background:var(--go)}
+.vt{color:var(--acc)}
+.av.board tbody th{min-width:180px}.rtop{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:2px}.rp{font-size:12px;font-weight:600;color:var(--quiet);text-transform:uppercase;letter-spacing:.02em}
+.mt{font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;cursor:help}.mt.full{background:light-dark(#e3f4e9,#0d2b19);color:var(--go)}.mt.mid{background:var(--warns);color:var(--warn)}.mt.low{background:light-dark(#e6e9f0,#1e2a4a);color:var(--quiet)}
+.rn{display:block;font-size:15px}.rx{display:block;font-size:12px;font-weight:400;color:var(--quiet)}.rx.known{color:var(--go)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rfilt{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.rfilt button[aria-pressed=true],.capb[aria-pressed=true]{border-color:var(--band);box-shadow:inset 0 0 0 1px var(--band)}
+.caps .capb{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;text-align:start;font-weight:400;padding:8px 10px;background:transparent}.caps .capb .bar2{grid-column:1/-1;margin-top:4px;height:8px}.caps{gap:6px}
+.team{padding-top:6px}.av tr.grp th,.av tr.grp td{border-top:2px solid var(--line);padding-top:12px}.av tr.grp th b{display:block;font-size:15px}.av tr.grp th .h{display:block;font-weight:400}.av tr.grp th .link{font-size:12px;min-height:28px;padding:2px 0}
+.av tr.openr th .rn{color:var(--warn)}.av td.opn{color:var(--warn);font-size:12px;font-weight:600;border:1.5px dashed var(--warn);border-radius:6px}.findb{margin-top:4px;min-height:32px;padding:2px 10px;font-size:13px}
+.cand{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.candl{list-style:none;padding:0;margin:10px 0 0}.candl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.candl .h{display:block;font-size:12px}.candl button{min-height:36px;padding:4px 12px;flex:none}
+.caps:has(.capb){grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.caps .capb{padding:6px 10px;font-size:14px}
+/* Stundenwerk-Farben: frei = Warn-Gelb, geplant = Akzent gestrichelt, angefragt = WhatsApp, bestätigt = Grün */
+.av button.c.f,.av .c.f{background:var(--warns);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.av .c{display:grid;place-items:center;width:100%;min-width:84px;min-height:36px;border-radius:6px;padding:4px 6px;font-size:18px;font-weight:700;line-height:1;border:1.5px solid transparent}
+.av .c.s{background:var(--was);color:var(--wa);border-color:var(--wa)}.av .c.b{background:var(--go);color:#fff;border-color:var(--go)}.av .c.v{background:var(--accs);color:var(--acc);border-style:dashed;border-color:var(--acc)}
+.av .c small{font-size:11px;font-weight:600;margin-left:2px}.av.day .c{min-width:70px}
+.av td.off{background:repeating-linear-gradient(135deg,light-dark(#e6e9f0,#1e2a4a) 0 6px,transparent 6px 9px);color:var(--quiet)}
+.lg.off::before{background:repeating-linear-gradient(135deg,light-dark(#c9cfdc,#2a3a66) 0 3px,transparent 3px 5px);border:1px solid var(--line)}
+.lg.free i{background:var(--warns);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent)}.lg.cs i{background:var(--was);color:var(--wa);border:1px solid var(--wa)}.lg.cs::before{display:none}
+.bar2 i.s{background:var(--wa)}.av td.sum.sn{color:var(--wa);background:var(--was)}.av td.sum small{display:block}
+.rs{display:block;font-size:12px;font-weight:600;margin-top:2px}.rs.b{color:var(--go)}.rs.s{color:var(--wa)}.rs.v{color:var(--acc)}
+.st{color:var(--wa)}.pill.wait{background:var(--was);color:var(--wa)}
+button.send{background:var(--wa);border-color:var(--wa);color:#fff}button.yes{border-color:var(--go);color:var(--go)}
+.waitp{border-top:1px solid var(--line);padding:12px 0}.waitp:first-of-type{border-top:0}.bubble.out{margin-left:auto}
+.waitl{list-style:none;padding:0;margin:0}.waitp{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}.waitp .h{display:block}.waitp details{margin-top:4px;font-size:13px}.waitp .wa{margin-top:6px}.yn{display:flex;gap:6px}.yn button{min-height:36px;padding:4px 10px;font-size:14px}
+.pr small.okt{color:var(--go);font-weight:600}.pr small.st{color:var(--wa);font-weight:600}.pr small.vt{color:var(--acc);font-weight:600}.av .c.s{font-size:20px}
+.bubble .bt{display:block;font-size:11px;color:var(--quiet);margin-bottom:2px}
+.offer{border-top:1px solid var(--line)}.offt th small{display:block;font-size:12px;color:var(--quiet);font-weight:400;margin-top:2px}.offt thead th{font-size:13px;color:var(--quiet);font-weight:600;text-align:end}.offt thead th:first-child{text-align:start}.offt td{vertical-align:top}.offt tfoot th{text-align:end}
+.warnbox{background:var(--warns);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px;margin:12px 0 0}
+.nextstep{border-top:1px solid var(--line)}
+.tabs{border-bottom:1px solid var(--line);overflow-x:auto}.tabs ol{list-style:none;display:flex;gap:2px;margin:0;padding:0 10px}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;min-height:46px;padding:8px 10px;font-size:14px;color:var(--quiet);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.tabs button span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-size:12px}.tabs button[aria-current=step]{color:var(--ink);font-weight:700;border-bottom-color:var(--acc)}.tabs button[aria-current=step] span{background:var(--acc);border-color:var(--acc);color:#fff}.tabs button.done span{background:var(--go);border-color:var(--go);color:#fff}.tabs button:disabled{opacity:.5;cursor:default}
+.av .c.h{background:var(--panel);color:var(--band);border-color:var(--band)}.av .c.r{background:var(--band);color:#fff;border-color:var(--band)}:root[data-theme=dark] .av .c.h,.av .c.h{color:light-dark(var(--band),#c9d3f0);border-color:light-dark(var(--band),#c9d3f0)}
+.lg.chh i{background:var(--panel);color:light-dark(var(--band),#c9d3f0);border:1.5px solid light-dark(var(--band),#c9d3f0)}.lg.crr i{background:var(--band);color:#fff}.lg.chh::before,.lg.crr::before{display:none}
+.bar2 i.h{background:light-dark(var(--band),#6f82b8)}.rs.h{color:light-dark(var(--band),#c9d3f0)}
+button.hold{background:var(--band);border-color:var(--band);color:#fff}
+</style>
+</head>
+<body>
+<header class="top">
+<h1 id="h1">Anfrage-Formulare</h1>
+<p id="lead">Jede Anfrage beginnt mit festen Fragen. Die KI prüft beim Ausfüllen, was fehlt oder unklar ist, und fragt nach. Erst eine bestätigte Zusammenfassung geht weiter an Planung und Angebot.</p>
+<nav class="tabs" id="tabs"></nav>
+</header>
+<main class="wrap">
+<section class="card" id="formcard"></section>
+<aside class="side" id="side"></aside>
+</main>
+<script>
+{
+const VAGUE=['schnell','asap','einfach','wie besprochen','usw','etc','alles','flexibel','zeitnah','modern','intuitiv','bald','irgendwie'];
+const PTS={S:1,M:3,L:8,XL:13};
+const NONE='Rolle nicht dabei';
+const parseCat=o=>Object.fromEntries(Object.entries(o).map(([b,t])=>[b,t.split(';').map(l=>{const [r,q]=l.split('|');return {r:r.trim(),q:(q||'').split(',').map(x=>x.trim()).filter(Boolean)}})]));
+const ROLES=parseCat({
+'Lager und Logistik':'Staplerfahrer/in|Staplerschein;Kommissionierer/in;Lagerhelfer/in;Fachkraft für Lagerlogistik|Abgeschlossene Ausbildung;Berufskraftfahrer/in (C/CE)|Führerschein CE,Fahrerqualifizierung (Code 95);Disponent/in|Berufserfahrung 3+ Jahre',
+'Produktion':'Produktionshelfer/in;Maschinenbediener/in;CNC-Fachkraft|Abgeschlossene Ausbildung;Qualitätsprüfer/in;Schweißer/in|Schweißzertifikat',
+'Handwerk':'Bauhelfer/in;Maler/in und Lackierer/in|Abgeschlossene Ausbildung;Tischler/in|Abgeschlossene Ausbildung;Anlagenmechaniker/in SHK|Abgeschlossene Ausbildung',
+'Elektro':'Elektrohelfer/in;Elektroniker/in|Abgeschlossene Ausbildung;Elektrofachkraft|Abgeschlossene Ausbildung',
+'IT und Entwicklung':'Frontend-Entwickler/in;Backend-Entwickler/in;Fullstack-Entwickler/in;DevOps-Engineer;IT-Support;Softwaretester/in (QA)',
+'Projektmanagement':'Projektleiter/in|Berufserfahrung 3+ Jahre;Product Owner;Scrum Master|Zertifikat / Schein',
+'Büro und Verwaltung':'Sachbearbeiter/in;Buchhalter/in|Abgeschlossene Ausbildung;Empfang und Assistenz',
+'Pflege':'Pflegefachkraft|Examen Pflege;Pflegehilfskraft;Betreuungskraft',
+'Gastronomie':'Servicekraft|Gesundheitszeugnis (Belehrung IfSG);Küchenhilfe|Gesundheitszeugnis (Belehrung IfSG);Koch/Köchin|Abgeschlossene Ausbildung,Gesundheitszeugnis (Belehrung IfSG)',
+'Reinigung':'Reinigungskraft;Glas- und Gebäudereiniger/in|Abgeschlossene Ausbildung'});
+const SYN={stapler:'Staplerfahrer/in',lkw:'Berufskraftfahrer/in (C/CE)',fahrer:'Berufskraftfahrer/in (C/CE)',picker:'Kommissionierer/in',react:'Frontend-Entwickler/in',angular:'Frontend-Entwickler/in',java:'Backend-Entwickler/in',python:'Backend-Entwickler/in',kellner:'Servicekraft',koch:'Koch/Köchin',putz:'Reinigungskraft',schweiß:'Schweißer/in',cnc:'CNC-Fachkraft',pfleger:'Pflegefachkraft',elektriker:'Elektroniker/in',buchhalt:'Buchhalter/in',tester:'Softwaretester/in (QA)'};
+const DEF={
+kunde:{tab:'Basis-Anfrage',sub:'an Kunden · WhatsApp',chan:'WhatsApp-Formular',to:'an den Kunden',col:'var(--wa)',confirm:'Kunde bestätigt Zusammenfassung',
+ secs:[{h:'Wer fragt an?',f:[
+  {id:'firma',l:'Firma',req:1,lock:1},{id:'ansprech',l:'Ihr Name (Projektansprechpartner)',req:1,lock:1},
+  {id:'freigabe',l:'Wer bestätigt Stunden und Rechnung?',t:'email',req:1,lock:1,h:'E-Mail-Adresse. Dorthin gehen Stundenzettel und Rechnung zur Bestätigung.',full:1}]},
+ {h:'Was wird gebraucht?',f:[
+  {id:'start',l:'Start',t:'date',req:1,lock:1},{id:'ende',l:'Ende',t:'date',req:1,lock:1},
+  {id:'zeiten',l:'Arbeitszeiten oder Schichten',full:1},
+  {id:'ort',l:'Ort',t:'sel',o:['Vor Ort','Remote','Gemischt'],req:1},{id:'adresse',l:'Adresse',h:'Pflicht bei „Vor Ort“'}]},
+ {h:'Muss-Kriterien',f:[
+  {id:'pos',l:'Rollen',t:'pos',lock:1,full:1,o:['Lager und Logistik','Produktion','Handwerk','Elektro','IT und Entwicklung','Projektmanagement','Büro und Verwaltung','Pflege','Gastronomie','Reinigung','Andere'],cat:ROLES,qo:['Abgeschlossene Ausbildung','Studium','Zertifikat / Schein','Berufserfahrung 3+ Jahre','Branchenerfahrung','Führerschein','Deutsch fließend','Englisch fließend'],qreq:0}]},
+ {h:'Weitere Angaben',f:[
+  {id:'kann',l:'Wünschenswert',t:'area',full:1},
+  {id:'budget',l:'Budget oder Stundensatz',h:'falls bekannt',full:1}]}]},
+personal:{tab:'Einsatzanfrage',sub:'Personaldienstleistung · WhatsApp',chan:'WhatsApp-Formular',to:'an den Einsatzbetrieb',col:'var(--wa)',confirm:'Kunde bestätigt Zusammenfassung',
+ secs:[{h:'Einsatz',f:[
+  {id:'rolle',l:'Tätigkeit',t:'sel',o:['Staplerfahrer/in','Lagerhelfer/in','Kommissionierer/in','Produktionshelfer/in','Reinigungskraft','Andere'],req:1},
+  {id:'anzahl',l:'Anzahl Personen',t:'num',req:1,lock:1},
+  {id:'start',l:'Erster Einsatztag',t:'date',req:1,lock:1},
+  {id:'dauer',l:'Dauer',t:'sel',o:['1 Tag','bis 1 Woche','bis 1 Monat','länger als 1 Monat','unklar'],req:1},
+  {id:'schicht',l:'Schichten',t:'chips',o:['Früh','Spät','Nacht','Wochenende'],req:1,full:1},
+  {id:'beginn',l:'Schichtbeginn',t:'time'}]},
+ {h:'Anforderungen',f:[
+  {id:'quali',l:'Qualifikationen und Nachweise',t:'chips',o:['Staplerschein','Hubwagen','Führerschein B','Ersthelfer','Gesundheitszeugnis','Keine'],req:1,full:1},
+  {id:'sprache',l:'Deutsch',t:'sel',o:['nicht nötig','Grundkenntnisse','gut','fließend'],req:1},
+  {id:'psa',l:'Schutzausrüstung',t:'sel',o:['stellt der Einsatzbetrieb','stellt der Verleiher','bringt Mitarbeiter mit'],req:1}]},
+ {h:'Vor Ort',f:[
+  {id:'adresse',l:'Einsatzadresse',req:1,lock:1,full:1},
+  {id:'kontakt',l:'Ansprechperson vor Ort',req:1},{id:'freigabe',l:'Wer bestätigt die Stunden?',req:1,lock:1},
+  {id:'hinweis',l:'Sonstiges',t:'area',full:1}]}]},
+it:{tab:'Scope-Aufnahme',sub:'IT-Agentur · intern',chan:'Internes Formular',to:'Teams oder Web, von der Projektleitung',col:'var(--tm)',confirm:'Projektleitung gibt Scope frei',
+ secs:[{h:'Ziel',f:[
+  {id:'problem',l:'Welches Problem lösen wir?',t:'area',req:1,lock:1,full:1},
+  {id:'ziel',l:'Woran messen wir den Erfolg?',t:'area',req:1,full:1,h:'Eine Zahl oder ein prüfbares Ergebnis'}]},
+ {h:'Umfang',f:[
+  {id:'features',l:'Features',t:'feat',req:1,lock:1,full:1},
+  {id:'out',l:'Nicht im Umfang',t:'area',req:1,lock:1,full:1,h:'Was ausdrücklich nicht gebaut wird'},
+  {id:'annahmen',l:'Annahmen',t:'area',full:1,h:'Was wir voraussetzen, ohne es geprüft zu haben'}]},
+ {h:'Rahmen',f:[
+  {id:'abr',l:'Abrechnung',t:'sel',o:['Nach Aufwand','Festpreis','Budgetrahmen'],req:1},
+  {id:'deadline',l:'Deadline',t:'date'},
+  {id:'stack',l:'Systeme und Tech-Stack',req:1,full:1},
+  {id:'zugang',l:'Benötigte Zugänge',t:'area',req:1,full:1},
+  {id:'stakeholder',l:'Beteiligte beim Kunden',req:1},{id:'prio',l:'Priorität',t:'sel',o:['Hoch','Mittel','Niedrig']},
+  {id:'meilen',l:'Meilensteine',t:'area',full:1}]},
+ {h:'Abnahme',f:[
+  {id:'abnahme',l:'Wer nimmt ab?',req:1,lock:1},
+  {id:'kriterien',l:'Abnahmekriterien',t:'area',req:1,lock:1,full:1,h:'Prüfbar formuliert: „Wenn …, dann …“'}]}]}};
+const SAMPLE={
+kunde:{firma:'Logistik Krämer GmbH',ansprech:'Jana Krämer',freigabe:'',start:'2026-12-14',ende:'',zeiten:'Früh- und Spätschicht',ort:'Vor Ort',adresse:'Hafenstraße 12, 28217 Bremen',pos:[{beruf:'Lager und Logistik',rolle:'Staplerfahrer/in',rolleText:'',berufText:'',anzahl:'3',quali:['Staplerschein'],qualiAuto:['Staplerschein']}],kann:'',budget:''},
+personal:{rolle:'Staplerfahrer/in',anzahl:'3',start:'2026-12-14',dauer:'bis 1 Monat',schicht:['Früh'],beginn:'06:00',quali:[],sprache:'Grundkenntnisse',psa:'stellt der Einsatzbetrieb',adresse:'Hafenstraße 12, 28217 Bremen',kontakt:'',freigabe:'Jana Krämer',hinweis:''},
+it:{problem:'Kunden rufen ständig an, um den Lieferstatus zu erfragen.',ziel:'Kunden sehen den Status selbst; 50 % weniger Status-Anrufe nach 3 Monaten.',
+ features:[{n:'Kundenportal-Login',d:'Login per Magic Link für Bestandskunden',k:'M',a:'',q:''},{n:'Lieferstatus-Ansicht',d:'Status aus dem ERP, stündlich aktualisiert',k:'L',a:'ERP-Schnittstelle',q:'Hat das ERP eine API?'},{n:'Benachrichtigungen',d:'',k:'Unklar',a:'',q:''}],
+ out:'Mobile App, Retouren',annahmen:'ERP liefert Daten per REST',abr:'Festpreis',deadline:'2027-03-31',stack:'Next.js; ERP: SAP Business One',zugang:'',stakeholder:'Herr Yilmaz (IT), Frau Lenz (Vertrieb)',prio:'Hoch',meilen:'',abnahme:'Frau Lenz',kriterien:''}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S;try{S=JSON.parse(localStorage.getItem('sw-forms-6')||'null')}catch(e){S=null}
+if(!S||!S.data||!S.forms)S={data:clone(SAMPLE),conf:{kunde:null,personal:null,it:null},forms:clone(DEF)};
+S.sent=S.sent||{};
+const SEND={kunde:'Anfrage senden',personal:'Anfrage senden',it:'Scope an Angebot übergeben'},SENT={kunde:'Anfrage gesendet',personal:'Anfrage gesendet',it:'Scope übergeben'};
+const stampNow=()=>{const now=new Date(),p=n=>String(n).padStart(2,'0');return `${p(now.getDate())}.${p(now.getMonth()+1)}.${now.getFullYear()}, ${p(now.getHours())}:${p(now.getMinutes())}`};
+let FORMS=S.forms,EDIT=false,OPEN=0;
+const blankPos=()=>({beruf:'',rolle:'',rolleText:'',berufText:'',anzahl:'',quali:[],qualiAuto:[]});
+const save=()=>{try{localStorage.setItem('sw-forms-6',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=d=>d?d.split('-').reverse().join('.'):'';
+const filled=v=>Array.isArray(v)?v.length>0:String(v??'').trim()!=='';
+const cur=()=>{const h=location.hash.slice(1);return FORMS[h]?h:'kunde'};
+const vis=(k,f)=>{if(f.hide)return false;if(!f.showIf)return true;const v=S.data[k][f.showIf.f];return f.showIf.not?!!v&&v!==f.showIf.not:v===f.showIf.v};
+const roleField=k=>FORMS[k].secs.flatMap(s=>s.f).find(f=>f.t==='pos');
+const roleName=e=>e.beruf==='Andere'?e.berufText:e.rolle===NONE?e.rolleText:e.rolle;
+function applyRoleE(k,e){const prev=e.qualiAuto||[];e.quali=(e.quali||[]).filter(q=>!prev.includes(q));const add=(findRole(k,e.beruf,e.rolle)?.q||[]).filter(q=>!e.quali.includes(q));e.quali.push(...add);e.qualiAuto=add}
+const findRole=(k,b,r)=>(roleField(k)?.cat?.[b]||[]).find(x=>x.r===r);
+function applyRole(k){const d=S.data[k],prev=d.qualiAuto||[];d.quali=(d.quali||[]).filter(q=>!prev.includes(q));const add=(findRole(k,d.beruf,d.rolle)?.q||[]).filter(q=>!d.quali.includes(q));d.quali.push(...add);d.qualiAuto=add}
+function bestRole(k,text){const t=text.toLowerCase(),cat=roleField(k)?.cat||{};let best=null,top=0;
+ const toks=t.split(/[^a-zäöüß0-9]+/).filter(w=>w.length>=4);
+ for(const [b,list] of Object.entries(cat))for(const x of list){const rl=x.r.toLowerCase();let sc=0;
+  for(const [key,r] of Object.entries(SYN))if(t.includes(key)&&r===x.r)sc+=3;
+  for(const w of toks)if(rl.includes(w.slice(0,5)))sc+=1;
+  if(sc>top){top=sc;best={b,r:x.r}}}
+ return best}
+const allFields=k=>FORMS[k].secs.flatMap(s=>s.f).filter(f=>vis(k,f));
+
+function check(k){
+ const d=S.data[k],out=[];let need=0,have=0;
+ const groups={};
+ for(const f of allFields(k))if(f.group)(groups[f.group]??=[]).push(f);
+ for(const g of Object.values(groups)){need++;if(g.some(f=>filled(d[f.id])))have++;else out.push({kind:'req',f:g.at(0).id,also:g.map(f=>f.id),t:`Muss-Kriterien: Bitte Qualifikation oder persönliche Anforderung angeben.`})}
+ for(const f of allFields(k)){
+  if(f.t==='feat')continue;
+  let r=f.req&&!f.group;if(k==='kunde'&&f.id==='adresse'&&d.ort==='Vor Ort')r=1;
+  const plus=f.t==='chipsplus',has=plus?filled(d[f.id])||filled(d[f.id+'Text']):filled(d[f.id]),txt=plus?d[f.id+'Text']:d[f.id];
+  if(r){need++;if(has)have++;else out.push({kind:'req',f:f.id,t:`${f.l}: Bitte noch angeben.`})}
+  if(typeof txt==='string'){const lw=txt.toLowerCase();const hit=VAGUE.find(w=>new RegExp('(^|[^a-zäöüß])'+w+'($|[^a-zäöüß])').test(lw));
+   if(hit)out.push({kind:'warn',f:f.id,t:`${f.l}: „${hit}“ ist nicht eindeutig. Was genau ist gemeint (Datum, Anzahl, Ergebnis)?`})}
+ }
+ if(d.rolle===NONE&&filled(d.rolleText)&&vis(k,{showIf:{f:'rolle',v:NONE}})){const sg=bestRole(k,d.rolleText);if(sg)out.push({kind:'warn',f:'rolleText',t:`KI-Vorschlag: Passt „${sg.r}“ (${sg.b})?`,sug:sg});else out.push({kind:'warn',f:'rolleText',t:'Keine passende Rolle in der Liste. Die Disposition ordnet die Anfrage zu.'})}
+ for(const f of allFields(k))if(f.t==='email'&&filled(d[f.id])&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d[f.id].trim()))out.push({kind:'req',f:f.id,t:`${f.l} Bitte eine gültige E-Mail-Adresse angeben.`});
+ const pf=allFields(k).find(f=>f.t==='pos');
+ if(pf)(d.pos||[]).forEach((e,i)=>{const m=[];
+  if(!e.beruf)m.push(['beruf','Berufsfeld']);else if(e.beruf==='Andere'){if(!filled(e.berufText))m.push(['berufText','Rolle'])}else if(!e.rolle)m.push(['rolle','Rolle']);else if(e.rolle===NONE&&!filled(e.rolleText))m.push(['rolleText','Rolle']);
+  if(!filled(e.anzahl))m.push(['anzahl','Anzahl Personen']);if(pf.qreq&&!(e.quali||[]).length)m.push(['quali','Qualifikation']);
+  need++;if(!m.length)have++;else out.push({kind:'req',f:'pos',pi:i,also:m.map(x=>`pos-${i}-${x[0]}`),t:`Rolle ${i+1}: ${m.map(x=>x[1]).join(', ')} ${m.length>1?'fehlen':'fehlt'}.`});
+  if(e.anzahl&&+e.anzahl<1)out.push({kind:'warn',f:'pos',pi:i,t:`Rolle ${i+1}: Anzahl muss mindestens 1 sein.`});
+  if(e.beruf!=='Andere'&&e.rolle===NONE&&filled(e.rolleText)){const sg=bestRole(k,e.rolleText);out.push(sg?{kind:'warn',f:'pos',pi:i,t:`Rolle ${i+1}: KI-Vorschlag „${sg.r}“ (${sg.b}). Passt das?`,sug:sg}:{kind:'warn',f:'pos',pi:i,t:`Rolle ${i+1}: Keine passende Rolle in der Liste. Die Disposition ordnet die Anfrage zu.`})}
+ });
+ if(d.start&&d.ende&&d.ende<d.start)out.push({kind:'warn',f:'ende',t:'Das Ende liegt vor dem Start.'});
+ if(k==='personal'){
+  if(d.rolle==='Staplerfahrer/in'&&!(d.quali||[]).includes('Staplerschein'))out.push({kind:'warn',f:'quali',t:'Staplerfahrer/in ohne Staplerschein ausgewählt. Ist der Nachweis nötig?'});
+  if((d.quali||[]).includes('Keine')&&d.quali.length>1)out.push({kind:'warn',f:'quali',t:'„Keine“ und Nachweise gleichzeitig gewählt.'});
+  if(d.dauer==='länger als 1 Monat')out.push({kind:'risk',f:'dauer',t:'Längerer Einsatz: Höchstüberlassungsdauer (18 Monate) und Equal Pay nach 9 Monaten im Angebot berücksichtigen.'});
+  if(d.anzahl&&+d.anzahl<1)out.push({kind:'warn',f:'anzahl',t:'Anzahl muss mindestens 1 sein.'});
+ }
+ let pts=0,unk=0;
+ if(k==='it'){
+  const fs=d.features||[];need++;
+  const good=fs.filter(x=>filled(x.n)&&filled(x.d));
+  if(fs.length&&good.length===fs.length)have++;else if(!fs.length)out.push({kind:'req',f:'features',t:'Features: Mindestens ein Feature anlegen.'});
+  fs.forEach((x,i)=>{const nm=x.n||`Feature ${i+1}`;
+   if(!filled(x.n))out.push({kind:'req',f:'features',t:`Feature ${i+1}: Name fehlt.`});
+   if(!filled(x.d))out.push({kind:'req',f:'features',t:`${nm}: Was genau soll es tun? Beschreibung fehlt.`});
+   if(x.k==='Unklar'){unk++;out.push({kind:'warn',f:'features',t:`${nm}: Komplexität unklar. Rückfrage an den Kunden oder kurze technische Prüfung einplanen?`})}
+   else pts+=PTS[x.k]||0;
+   if(x.k==='XL')out.push({kind:'warn',f:'features',t:`${nm}: Sehr groß. In kleinere, einzeln abnehmbare Teile zerlegen?`});
+   if(filled(x.q))out.push({kind:'warn',f:'features',t:`${nm}: Offene Frage: ${x.q}`});
+  });
+  if(d.abr==='Festpreis'&&(unk||fs.some(x=>filled(x.q))))out.push({kind:'risk',f:'abr',t:'Festpreis bei unklarem Umfang: Risiko für die Agentur. Erst klären oder nach Aufwand abrechnen.'});
+ }
+ return {out,need,have,pct:need?Math.round(have/need*100):100,pts,unk};
+}
+
+function summary(k){
+ const d=S.data[k],extra=allFields(k).filter(f=>f.custom).map(f=>{const v=d[f.id];const t=Array.isArray(v)?v.join(', '):f.t==='date'?dt(v):v;return t?` ${f.l}: ${t}.`:''}).join('');
+ return baseSummary(k)+extra;
+}
+function baseSummary(k){
+ const d=S.data[k],o=x=>x?x:'–';
+ if(k==='kunde')return `${o(d.firma)} braucht ${(d.pos||[]).map(e=>`${e.anzahl||'?'} × ${roleName(e)||'–'}${e.beruf&&e.beruf!=='Andere'?' ('+e.beruf+')':''}`).join(', ').replace(/, ([^,]*)$/,' und $1')||'–'}. Start ${o(dt(d.start))}${d.ende?' bis '+dt(d.ende):''}${d.zeiten?', '+d.zeiten:''}. Ort: ${o(d.ort)}${d.adresse?' ('+d.adresse+')':''}. Qualifikation: ${(d.pos||[]).filter(e=>(e.quali||[]).length).map(e=>`${roleName(e)||'Rolle'}: ${e.quali.join(', ')}`).join('; ')||'–'}.${d.kann?' Wünschenswert: '+d.kann+'.':''}${d.budget?' Budget: '+d.budget+'.':''} Bestätigung von Stunden und Rechnung an: ${o(d.freigabe)}.`;
+ if(k==='personal')return `${o(d.anzahl)} × ${o(d.rolle)} ab ${o(dt(d.start))}, ${o(d.dauer)}. Schichten: ${(d.schicht||[]).join(', ')||'–'}${d.beginn?', Beginn '+d.beginn:''}. Nachweise: ${(d.quali||[]).join(', ')||'–'}. Deutsch: ${o(d.sprache)}. Schutzausrüstung ${o(d.psa)}. Einsatzort: ${o(d.adresse)}, vor Ort: ${o(d.kontakt)}. Stunden bestätigt: ${o(d.freigabe)}.`;
+ const c=check(k),n=(d.features||[]).length;
+ return `Ziel: ${o(d.ziel)} ${n} Features (${c.pts} Komplexitätspunkte${c.unk?', '+c.unk+' unklar':''}). Nicht im Umfang: ${o(d.out)}. Abrechnung: ${o(d.abr)}${d.deadline?', Deadline '+dt(d.deadline):''}. Abnahme durch ${o(d.abnahme)}: ${o(d.kriterien)}`;
+}
+
+function posHTML(k,f,miss){
+ const d=S.data[k];if(!Array.isArray(d.pos)||!d.pos.length)d.pos=[blankPos()];
+ const list=d.pos,cat=f.cat||{},req=' <span class="req">*</span>';
+ const box=(i,n,l,ctl,full,h)=>`<div class="f${full?' full':''}${miss.has(`pos-${i}-${n}`)?' miss':''}"><label for="${k}-pos-${i}-${n}">${esc(l)}${req}</label>${ctl}${h?`<span class="h">${esc(h)}</span>`:''}</div>`;
+ const sel=(i,n,opts,v)=>`<select id="${k}-pos-${i}-${n}" data-p="${i}" data-pf="${n}"><option value="">Bitte wählen</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ const inp=(i,n,v,ty)=>`<input id="${k}-pos-${i}-${n}" data-p="${i}" data-pf="${n}" type="${ty||'text'}"${ty==='number'?' min="1" inputmode="numeric"':''} value="${esc(v)}">`;
+ const open=(e,i)=>{const qo=[...(f.qo||[]),...(e.quali||[]).filter(x=>!(f.qo||[]).includes(x))];
+  return `<div class="pos" id="${k}-pos-${i}"><div class="feat-head"><b>Rolle ${i+1}</b>${list.length>1?`<button type="button" class="link" data-delpos="${i}">Entfernen</button>`:''}</div><div class="grid">
+  ${box(i,'beruf','Berufsfeld',sel(i,'beruf',f.o||[],e.beruf),1)}
+  ${e.beruf==='Andere'?box(i,'berufText','Welche Rolle genau?',inp(i,'berufText',e.berufText)):e.beruf?box(i,'rolle','Rolle',sel(i,'rolle',[...(cat[e.beruf]||[]).map(x=>x.r),NONE],e.rolle)):''}
+  ${box(i,'anzahl','Anzahl Personen',inp(i,'anzahl',e.anzahl,'number'))}
+  ${e.beruf!=='Andere'&&e.rolle===NONE?box(i,'rolleText','Welche Rolle wird gebraucht?',inp(i,'rolleText',e.rolleText),1,'Die KI schlägt die passende Rolle aus der Liste vor.'):''}
+  <div class="f full${miss.has(`pos-${i}-quali`)?' miss':''}" role="group" aria-labelledby="${k}-pos-${i}-ql"><span id="${k}-pos-${i}-ql" style="font-weight:600;font-size:14px">Qualifikation${f.qreq?req:''}</span><div class="chips" data-pqbox="${i}">${qo.map(o=>`<label class="chip"><input type="checkbox" data-pq="${i}" value="${esc(o)}"${(e.quali||[]).includes(o)?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>
+  ${(e.qualiAuto||[]).length?`<span class="h">Für ${esc(e.rolle)} vorausgewählt: ${esc(e.qualiAuto.join(', '))}. Bitte prüfen.</span>`:'<span class="h">Mehrere möglich</span>'}</div></div></div>`};
+ const closed=(e,i)=>{const bad=['beruf','rolle','anzahl','rolleText','berufText','quali'].some(n=>miss.has(`pos-${i}-${n}`));
+  return `<button type="button" class="posrow${bad?' bad':''}" data-open="${i}"><span><b>${esc(`${e.anzahl||'?'} × ${roleName(e)||'Rolle noch offen'}`)}</b><span class="h">${esc((e.quali||[]).join(', ')||'Keine Qualifikation angegeben')}</span></span><span class="h">Bearbeiten</span></button>`};
+ const total=list.reduce((s,e)=>s+(+e.anzahl||0),0);
+ return `<div class="f full" id="${k}-pos">${list.map((e,i)=>i===OPEN?open(e,i):closed(e,i)).join('')}
+ ${list.length>1?`<p class="h" style="margin:4px 0 0">Gesamt: ${total} Personen in ${list.length} Rollen</p>`:''}
+ <button type="button" class="more" id="addpos">+ Mehr Rollen anfragen</button></div>`;
+}
+function fieldHTML(k,f,miss){
+ const d=S.data[k],v=d[f.id],id=`${k}-${f.id}`,cls=`f${f.full?' full':''}${miss.has(f.id)?' miss':''}`;
+ const lab=`<label for="${id}">${esc(f.l)}${(f.req||f.group)?' <span class="req" aria-label="Pflichtfeld">*</span>':''}</label>`,hint=f.h?`<span class="h">${esc(f.h)}</span>`:'';
+ if(f.t==='feat')return `<div class="${cls}" id="${id}"><span style="font-weight:600;font-size:14px">${esc(f.l)} <span class="req">*</span></span><span class="h">Je Feature eine Zeile. Komplexität grob schätzen; „Unklar“ ist erlaubt und löst eine Rückfrage aus.</span>${(v||[]).map((x,i)=>`
+  <div class="feat"><div class="feat-head"><b>Feature ${i+1}</b><button type="button" class="link" data-del="${i}">Entfernen</button></div>
+  <div class="f"><label for="ft-n-${i}">Name</label><input id="ft-n-${i}" data-fi="${i}" data-ff="n" value="${esc(x.n)}"></div>
+  <div class="f"><label for="ft-k-${i}">Komplexität</label><select id="ft-k-${i}" data-fi="${i}" data-ff="k">${['S','M','L','XL','Unklar'].map(o=>`<option${o===x.k?' selected':''}>${o}</option>`).join('')}</select></div>
+  <div class="f full"><label for="ft-d-${i}">Was soll es tun?</label><textarea id="ft-d-${i}" data-fi="${i}" data-ff="d">${esc(x.d)}</textarea></div>
+  <div class="f"><label for="ft-a-${i}">Abhängig von</label><input id="ft-a-${i}" data-fi="${i}" data-ff="a" value="${esc(x.a)}"></div>
+  <div class="f"><label for="ft-q-${i}">Offene Frage</label><input id="ft-q-${i}" data-fi="${i}" data-ff="q" value="${esc(x.q)}"></div></div>`).join('')}
+  <div class="row" style="margin-top:10px"><button type="button" id="addfeat">+ Feature</button></div></div>`;
+ let ctl;
+ if(f.t==='pos')return posHTML(k,f,miss);
+ if(f.t==='area')ctl=`<textarea id="${id}" data-id="${f.id}">${esc(v)}</textarea>`;
+ else if(f.t==='sel')ctl=`<select id="${id}" data-id="${f.id}"><option value="">Bitte wählen</option>${f.o.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ else if(f.t==='chipsplus')return `<div class="${cls}" role="group" aria-labelledby="${id}-l"><span id="${id}-l" style="font-weight:600;font-size:14px">${esc(f.l)}${(f.req||f.group)?' <span class="req">*</span>':''}</span><div class="chips">${(f.o||[]).map(o=>`<label class="chip"><input type="checkbox" data-chip="${f.id}" value="${esc(o)}"${(v||[]).includes(o)?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div><label class="h" for="${id}-text">Nicht dabei? Hier eintragen:</label><input id="${id}-text" data-id="${f.id}Text" value="${esc(d[f.id+'Text'])}">${hint}</div>`;
+ else if(f.t==='role'){const list=(f.cat?.[d[f.dep]]||[]).map(x=>x.r);ctl=`<select id="${id}" data-id="${f.id}"><option value="">Bitte wählen</option>${[...list,NONE].map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`}
+ else if(f.t==='chips'){const auto=f.id==='quali'&&(d.qualiAuto||[]).length?`<span class="h">Für ${esc(d.rolle)} vorausgewählt: ${esc(d.qualiAuto.join(', '))}. Bitte prüfen.</span>`:'';return `<div class="${cls}" role="group" aria-labelledby="${id}-l"><span id="${id}-l" style="font-weight:600;font-size:14px">${esc(f.l)}${(f.req||f.group)?' <span class="req">*</span>':''}</span><div class="chips">${[...f.o,...(v||[]).filter(x=>!f.o.includes(x))].map(o=>`<label class="chip"><input type="checkbox" data-chip="${f.id}" value="${esc(o)}"${(v||[]).includes(o)?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>${auto}${hint}</div>`}
+ else ctl=`<input id="${id}" data-id="${f.id}" type="${f.t==='date'?'date':f.t==='time'?'time':f.t==='num'?'number':f.t==='email'?'email':'text'}"${f.t==='num'?' min="1" inputmode="numeric"':''}${f.t==='email'?' inputmode="email" autocomplete="email" placeholder="name@firma.de"':''} value="${esc(v)}">`;
+ return `<div class="${cls}">${lab}${ctl}${hint}</div>`;
+}
+
+function renderTabs(){const k=view(),G=[['Kunde sieht (WhatsApp)',['kunde','personal']],['Intern (IT-Agentur)',['it']],['Agentur: Stundenwerk',['posteingang','plan']]];
+ document.getElementById('tabs').innerHTML=G.map(([g,ids])=>`<div class="tgrp"><span class="tg">${g}</span><div class="trow">${ids.map(id=>{const F=FORMS[id]||VIEWS[id];return `<a href="#${id}"${id===k?' aria-current="page"':''}>${esc(F.tab)}<small>${esc(F.sub)}</small></a>`}).join('')}</div></div>`).join('')}
+const TYPEL={text:'Textfeld',area:'Textbereich',sel:'Auswahl',chips:'Mehrfachauswahl',chipsplus:'Mehrfachauswahl + Freitext',date:'Datum',time:'Uhrzeit',num:'Zahl',feat:'Feature-Liste',role:'Rolle je Berufsfeld',pos:'Rollenliste, mehrere möglich',email:'E-Mail'};
+function editHTML(k){
+ return FORMS[k].secs.map((s,si)=>`<fieldset><legend>${esc(s.h)}</legend>${s.f.map((f,fi)=>{const at=`data-s="${si}" data-i="${fi}"`,opts=['sel','chips','chipsplus','pos'].includes(f.t);
+  return `<div class="ed${f.hide?' off':''}"><div class="f"><label for="e-${si}-${fi}">Frage</label><input id="e-${si}-${fi}" data-e="l" ${at} value="${esc(f.l)}"></div>
+  <div class="edopt"><span class="tag">${TYPEL[f.t||'text']}</span>${f.lock?'<span class="tag sys">Systemfeld</span>':''}
+  ${f.group?'':`<label class="ck"><input type="checkbox" data-e="req" ${at}${f.req?' checked':''}${f.lock?' disabled':''}>Pflicht</label>`}
+  <label class="ck"><input type="checkbox" data-e="show" ${at}${f.hide?'':' checked'}${f.lock?' disabled':''}>Anzeigen</label>
+  ${f.group?'<span class="tag">Eins von beiden Pflicht</span>':''}
+  ${f.custom?`<button type="button" class="link" data-rm="1" ${at}>Entfernen</button>`:''}</div>
+  ${f.t==='pos'?`<div class="f" style="margin-top:8px"><label for="eq-${si}-${fi}">Qualifikationen zur Auswahl, eine pro Zeile</label><textarea id="eq-${si}-${fi}" data-e="qo" ${at}>${esc((f.qo||[]).join('\n'))}</textarea></div><label class="ck"><input type="checkbox" data-e="qreq" ${at}${f.qreq?' checked':''}>Qualifikation ist Pflicht</label>`:''}
+  ${f.t==='pos'?`<p class="h" style="margin:8px 0 0">Rollen je Berufsfeld, eine pro Zeile. Nach „|“ die Qualifikationen, die vorausgewählt werden.</p>${(f.o||[]).filter(b=>b!=='Andere').map(b=>`<div class="f" style="margin-top:8px"><label for="ec-${esc(b)}">${esc(b)}</label><textarea id="ec-${esc(b)}" data-e="cat" data-c="${esc(b)}" ${at}>${esc((f.cat?.[b]||[]).map(x=>x.r+(x.q.length?' | '+x.q.join(', '):'')).join('\n'))}</textarea></div>`).join('')}`:''}
+  ${opts?`<div class="f" style="margin-top:8px"><label for="eo-${si}-${fi}">${f.t==='pos'?'Berufsfelder, eins pro Zeile':'Auswahl, eine pro Zeile'}</label><textarea id="eo-${si}-${fi}" data-e="o" ${at}>${esc((f.o||[]).join('\n'))}</textarea></div>`:''}</div>`}).join('')}
+  <div class="row"><select data-addt="${si}" aria-label="Typ des neuen Felds" style="width:auto">${['text','area','sel','chips','chipsplus','date','num'].map(t=>`<option value="${t}">${TYPEL[t]}</option>`).join('')}</select><button type="button" data-add="${si}">+ Feld</button></div></fieldset>`).join('')}
+function renderForm(){
+ const k=cur(),F=FORMS[k],c=check(k),miss=new Set(c.out.filter(x=>x.kind==='req').flatMap(x=>[x.f,...(x.also||[])]));
+ const head=`<div class="chan" style="background:${F.col}"><div><b>${esc(EDIT?'Formular anpassen':F.chan)}</b><br><span>${esc(EDIT?'Backend der Agentur':F.to)}</span></div><button type="button" class="modeb" id="mode">${EDIT?'Zur Vorschau':'Formular anpassen'}</button></div>`;
+ if(EDIT){document.getElementById('formcard').innerHTML=head+`<form id="frm" novalidate>${editHTML(k)}<div class="row"><button type="button" class="link" id="restore">Standardformular wiederherstellen</button></div></form>`;return}
+ document.getElementById('formcard').innerHTML=head+`
+ <form id="frm" novalidate>${F.secs.map(s=>`<fieldset><legend>${esc(s.h)}</legend><div class="grid">${s.f.filter(f=>vis(k,f)).map(f=>fieldHTML(k,f,miss)).join('')}</div></fieldset>`).join('')}
+ <div class="row"><button type="button" class="link" id="clear">Formular leeren</button><button type="button" class="link" id="sample">Beispieldaten laden</button></div>
+ <p class="note">Mit Beispieldaten vorausgefüllt. Pflichtfelder sind mit <span class="req">*</span> markiert.</p></form>`;
+}
+function renderSide(){
+ const k=cur(),F=FORMS[k],c=check(k),cf=S.conf[k],sum=summary(k);
+ const sent=S.sent[k],isSent=!!(cf&&sent&&sent.v===cf.v),changed=cf&&cf.text!==sum,blocked=c.out.some(x=>x.kind==='req');
+ const kindL={req:'Fehlt',warn:'Rückfrage',risk:'Hinweis'};
+ if(EDIT){document.getElementById('side').innerHTML=`<section class="card sec"><h2>So passt die Agentur das Formular an</h2>
+ <p>Fragen umbenennen, Pflicht an- oder abschalten, Felder ausblenden, Auswahllisten ändern und eigene Felder hinzufügen. Die Änderungen gelten für neue Anfragen; bestätigte Anfragen behalten ihre Version.</p>
+ <p><span class="tag sys">Systemfeld</span> Diese Angaben brauchen Planung, Angebot und Rechnung. Sie lassen sich umbenennen, aber nicht ausblenden oder optional machen.</p>
+ <p class="note">Die Prüfung auf unklare Wörter gilt auch für eigene Textfelder.</p></section>`;return}
+ document.getElementById('side').innerHTML=`
+ ${k==='it'?`<section class="card sec"><h2>Umfang</h2><div class="stats"><span><b>${(S.data.it.features||[]).length}</b> Features</span><span><b>${c.pts}</b> Komplexitätspunkte</span><span><b>${c.unk}</b> unklar</span></div><p class="note">Punkte sind keine Aufwandsschätzung, nur ein Signal für Gespräch und Angebot (S 1, M 3, L 8, XL 13).</p></section>`:''}
+ <section class="card sec"><h2>Rückfragen der KI</h2>${c.out.length?`<div class="msgs">${c.out.map(x=>`<div class="msg ${x.kind}"><small>${kindL[x.kind]}</small>${esc(x.t)}<br>${x.sug?`<button type="button" data-sugb="${esc(x.sug.b)}" data-sugr="${esc(x.sug.r)}"${x.pi!=null?` data-pi="${x.pi}"`:''}>Übernehmen</button> `:''}<button type="button" data-go="${esc(x.f)}"${x.pi!=null?` data-pi="${x.pi}"`:''}>Zum Feld</button></div>`).join('')}</div>`:`<p class="ok">Keine offenen Fragen. Die Zusammenfassung kann bestätigt werden.</p>`}
+ <p class="note">Vorschau: Hier prüfen feste Regeln. Im Produkt formuliert Claude (EU-Region) die Rückfragen im Chat und kennzeichnet sich als KI.</p></section>
+ <section class="card sec"><h2>Zusammenfassung</h2><div class="sum">${esc(sum)}</div>
+ <div class="row">${blocked?`<button type="button" class="pri" disabled>${esc(F.confirm)}</button>`:!cf||changed?`<button type="button" class="pri" id="confirm">${cf?'Neue Version bestätigen':esc(F.confirm)}</button>`:isSent?`<button type="button" class="go" disabled>${esc(SENT[k])}</button>`:`<button type="button" class="go" id="send">${esc(SEND[k])}</button>`}</div>
+ <div class="stamp">${blocked?'Senden ist erst möglich, wenn alle Pflichtangaben da sind.':!cf?'Noch nicht bestätigt.':changed?`Geändert seit Version ${cf.v}. Bitte die neue Version bestätigen.`:isSent?`Version ${cf.v} bestätigt ${cf.at}, gesendet ${sent.at}. Liegt jetzt im Posteingang der Agentur.${k!=='it'?' <button type="button" class="link" data-nav="posteingang">Zum Posteingang</button>':''}`:`Version ${cf.v} bestätigt ${cf.at}. Jetzt senden.`}</div></section>
+ ${isSent&&(k==='kunde'||k==='personal')&&reqById(k)?`<section class="card sec"><h2>Nachrichten der Agentur</h2><p class="h" style="margin:4px 0 0">Status: <b>${cstatus(reqById(k),S.plans[k]).at(0)}</b></p>${threadHTML(reqById(k),S.plans[k])}</section>`:''}
+ <section class="card sec"><details><summary>Was die KI liest (strukturierte Felder)</summary><pre id="json">${esc(JSON.stringify({formular:k,version:cf?cf.v:null,felder:S.data[k]},null,2))}</pre><button type="button" id="copy">Kopieren</button></details></section>`;
+}
+const VIEWS={posteingang:{tab:'Posteingang',sub:'Agentur · Disposition'},plan:{tab:'Einsatzplan',sub:'KI-Entwurf · Freigabe'}};
+const view=()=>{const h=location.hash.slice(1);return FORMS[h]||VIEWS[h]?h:'kunde'};
+const isAgency=()=>!!VIEWS[view()];
+const HEAD={form:['Anfrage-Formulare','Jede Anfrage beginnt mit festen Fragen. Die KI prüft beim Ausfüllen, was fehlt oder unklar ist, und fragt nach. Erst eine bestätigte Zusammenfassung geht an die Agentur.'],
+ posteingang:['Posteingang','Gesendete Anfragen landen hier als strukturierte Datensätze. Ein Klick öffnet den KI-Entwurf für den Einsatzplan.'],
+ plan:['Einsatzplan','Die KI schlägt passende Mitarbeitende nach festen Kriterien vor. Die Disposition prüft, tauscht und gibt frei.']};
+const POOL=[
+ {id:'t1',n:'Mehmet Aydın',r:['Staplerfahrer/in','Lagerhelfer/in'],q:['Staplerschein','Deutsch fließend'],from:'2026-12-01',km:6,c:24.10,k:['Logistik Krämer GmbH'],b:[]},
+ {id:'t2',n:'Anna Kowalski',r:['Staplerfahrer/in','Kommissionierer/in'],q:['Staplerschein'],from:'2026-12-14',km:12,c:23.40,k:[],b:[['2027-01-04','2027-01-17','Spedition Nord']]},
+ {id:'t3',n:'Jonas Weber',r:['Staplerfahrer/in'],q:['Staplerschein','Führerschein'],from:'2026-12-20',km:4,c:22.80,k:[],b:[]},
+ {id:'t4',n:'Olena Shevchenko',r:['Kommissionierer/in','Lagerhelfer/in'],q:[],from:'2026-12-01',km:9,c:21.20,k:[],b:[]},
+ {id:'t5',n:'Lukas Brandt',r:['Staplerfahrer/in','Lagerhelfer/in'],q:['Führerschein'],from:'2026-12-01',km:3,c:21.50,k:[],b:[]},
+ {id:'t6',n:'Fatma Yılmaz',r:['Staplerfahrer/in','Lagerhelfer/in'],q:['Staplerschein','Deutsch fließend'],from:'2026-12-01',km:41,c:24.10,k:['Logistik Krämer GmbH'],b:[]},
+ {id:'t7',n:'Piotr Nowak',r:['Berufskraftfahrer/in (C/CE)'],q:['Führerschein CE','Fahrerqualifizierung (Code 95)'],from:'2026-12-01',km:15,c:27.80,k:[],b:[]},
+ {id:'t8',n:'Sara Haddad',r:['Lagerhelfer/in','Kommissionierer/in'],q:[],from:'2026-12-08',km:7,c:21.00,k:[],b:[]},
+ {id:'t9',n:'Dennis Krüger',r:['Schweißer/in','Produktionshelfer/in'],q:['Schweißzertifikat'],from:'2026-12-01',km:18,c:29.50,k:['Metallbau Ritter KG'],b:[]},
+ {id:'t10',n:'Ivana Petrović',r:['Servicekraft','Küchenhilfe'],q:['Gesundheitszeugnis (Belehrung IfSG)'],from:'2026-12-01',km:5,c:22.40,k:['Bäckerei Hansen GmbH'],b:[['2026-12-28','2026-12-31','Urlaub']]},
+ {id:'t11',n:'Tim Hoffmann',r:['Maschinenbediener/in','Produktionshelfer/in'],q:[],from:'2026-12-01',km:22,c:23.90,k:[],b:[]},
+ {id:'t12',n:'Ayşe Demir',r:['Staplerfahrer/in','Fachkraft für Lagerlogistik'],q:['Staplerschein','Abgeschlossene Ausbildung'],from:'2026-12-01',km:17,c:26.90,k:[],b:[['2026-12-24','2027-01-01','Urlaub']]},
+ {id:'t13',n:'Kevin Schulz',r:['Produktionshelfer/in','Lagerhelfer/in'],q:[],from:'2026-12-01',km:11,c:21.80,k:['Metallbau Ritter KG'],b:[]},
+ {id:'t14',n:'Lea Fischer',r:['Servicekraft'],q:['Gesundheitszeugnis (Belehrung IfSG)'],from:'2026-12-01',km:38,c:22.40,k:[],b:[]},
+ {id:'t15',n:'Noah Becker',r:['Servicekraft','Küchenhilfe'],q:[],from:'2026-12-01',km:9,c:21.00,k:[],b:[]},
+ {id:'t16',n:'Erik Lange',r:['Elektroniker/in','Elektrohelfer/in'],q:['Abgeschlossene Ausbildung'],from:'2026-12-01',km:14,c:31.50,k:[],b:[]},
+ {id:'t17',n:'Marek Zieliński',r:['Staplerfahrer/in'],q:['Staplerschein'],from:'2026-12-01',km:19,c:23.10,k:[],b:[['2026-12-14','2026-12-20','Hafen Logistik AG']]},
+ {id:'t18',n:'Selin Kaya',r:['Staplerfahrer/in','Lagerhelfer/in'],q:['Staplerschein'],from:'2026-12-01',km:24,c:22.90,k:[],b:[]}];
+const RATE={'Staplerfahrer/in':34.5,'Lagerhelfer/in':29,'Kommissionierer/in':30,'Fachkraft für Lagerlogistik':38,'Berufskraftfahrer/in (C/CE)':41,'Schweißer/in':44,'Produktionshelfer/in':29.5,'Maschinenbediener/in':33,'Servicekraft':31,'Küchenhilfe':28.5,'Elektroniker/in':52};
+const DAY=864e5,iso=ms=>new Date(ms).toISOString().slice(0,10),ddm=ms=>{const s=iso(ms);return `${s.slice(8)}.${s.slice(5,7)}.`};
+const kw=ms=>{const d=new Date(ms),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day+3);const y=new Date(Date.UTC(d.getUTCFullYear(),0,4));return 1+Math.round(((d-y)/DAY-3+((y.getUTCDay()+6)%7))/7)};
+function weeksOf(req){if(!req.start)return [];const s=Date.parse(req.start),m0=s-((new Date(s).getUTCDay()+6)%7)*DAY,end=req.ende?Date.parse(req.ende):s+27*DAY,W=[];for(let m=m0;m<=end&&W.length<8;m+=7*DAY)W.push(m);return W}
+function wk(t,w){const a=iso(w),e=iso(w+6*DAY);if(t.from>e)return {s:'na',l:'noch nicht da'};for(const b of t.b||[])if(b.at(0)<=e&&b.at(1)>=a)return {s:b.at(2)==='Urlaub'?'off':'busy',l:b.at(2)};return {s:'free',l:'frei'}}
+const eur=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+function costOf(t,req,label){const W=weeksOf(req),free=W.filter(w=>wk(t,w).s==='free').length,cov=W.length?free/W.length:1,isNew=!(t.k||[]).includes(req.firma),C=S.cost;
+ const pct=C.admin+(isNew?C.setup:0)+(cov<1?C.handover:0),eff=t.c*(1+pct/100),h=free*37.5,rate=RATE[label]||32;
+ return {cov,free,weeks:W.length,isNew,pct,eff,h,cost:eff*h,rev:rate*h,rate}}
+const SAMPLE_REQ=[
+ {id:'s1',firma:'Bäckerei Hansen GmbH',contact:'Tom Hansen',email:'t.hansen@baeckerei-hansen.de',start:'2026-12-18',ende:'2026-12-31',zeiten:'Frühschicht ab 5:30',adresse:'Am Markt 3, 28195 Bremen',pos:[{label:'Servicekraft',beruf:'Gastronomie',anzahl:2,quali:['Gesundheitszeugnis (Belehrung IfSG)']}],received:'04.12.2026, 09:12'},
+ {id:'s2',firma:'Metallbau Ritter KG',contact:'Sabine Ritter',email:'einkauf@ritter-metallbau.de',start:'2027-01-05',ende:'2027-02-26',zeiten:'Früh- und Spätschicht',adresse:'Industriestraße 40, 28237 Bremen',pos:[{label:'Schweißer/in',beruf:'Produktion',anzahl:1,quali:['Schweißzertifikat']},{label:'Produktionshelfer/in',beruf:'Produktion',anzahl:2,quali:[]}],received:'03.12.2026, 15:47'},
+ {id:'s3',firma:'Logistikzentrum Weser GmbH',contact:'Jana Brandt',email:'personal@lz-weser.de',start:'2027-01-11',ende:'2027-02-05',zeiten:'Zwei Schichten, 6–14 und 14–22 Uhr',adresse:'Hafenkante 7, 28217 Bremen',pos:[{label:'Staplerfahrer/in',beruf:'Lager und Logistik',anzahl:3,quali:['Staplerschein']},{label:'Lagerhelfer/in',beruf:'Lager und Logistik',anzahl:3,quali:[]},{label:'Kommissionierer/in',beruf:'Lager und Logistik',anzahl:2,quali:[]},{label:'Fachkraft für Lagerlogistik',beruf:'Lager und Logistik',anzahl:1,quali:['Abgeschlossene Ausbildung']},{label:'Berufskraftfahrer/in (C/CE)',beruf:'Lager und Logistik',anzahl:1,quali:['Führerschein CE']}],received:'04.12.2026, 11:30'}];
+function reqs(){const out=[];
+ const sk=S.sent.kunde;if(sk&&sk.snap){const d=sk.snap;out.push({id:'kunde',firma:d.firma||'–',contact:d.ansprech,email:d.freigabe,start:d.start,ende:d.ende,zeiten:d.zeiten,adresse:d.adresse,pos:(d.pos||[]).map(e=>({label:roleName(e)||'–',beruf:e.beruf,anzahl:+e.anzahl||0,quali:e.quali||[]})),received:sk.at,fresh:1})}
+ const sp=S.sent.personal;if(sp&&sp.snap){const d=sp.snap;out.push({id:'personal',firma:'Einsatzanfrage (WhatsApp)',contact:d.kontakt,email:d.freigabe,start:d.start,ende:'',zeiten:[...(d.schicht||[]),d.beginn?'Beginn '+d.beginn:''].filter(Boolean).join(', '),adresse:d.adresse,pos:[{label:d.rolle||'–',beruf:'',anzahl:+d.anzahl||0,quali:d.quali||[]}],received:sp.at,fresh:1})}
+ return [...out,...SAMPLE_REQ]}
+const reqById=id=>reqs().find(r=>r.id===id);
+const person=id=>POOL.find(t=>t.id===id);
+const HD=7.5,fh=h=>(Math.round(h*2)/2).toLocaleString('de-DE')+' h',pc=(a,b)=>b?Math.round(a/b*100):0,MORE=new Set(),FILT={},KMS=[0,10,20,30,50],WD=['Mo','Di','Mi','Do','Fr'];
+let CAND=null;
+function daysOf(r){const W=weeksOf(r),a=r.start,e=r.ende||(W.length?iso(W.at(-1)+4*DAY):''),D=[];for(const w of W)for(let i=0;i<5;i++){const d=w+i*DAY,s=iso(d);if((!a||s>=a)&&(!e||s<=e))D.push(d)}return D}
+function dv(t,d){const s=iso(d);if(t.from>s)return {s:'na',l:'noch nicht da'};for(const b of t.b||[])if(b.at(0)<=s&&b.at(1)>=s)return {s:b.at(2)==='Urlaub'?'off':'busy',l:b.at(2)};return {s:'free',l:'frei'}}
+const ck=(pi,id,d)=>`${pi}|${id}|${d}`;
+const crit=(r,P)=>P?.crit||r.pos.map(p=>({label:p.label,anzahl:p.anzahl,quali:[...(p.quali||[])],km:30}));
+function match(t,c){const miss=c.quali.filter(q=>!t.q.includes(q));if(c.km&&t.km>c.km)miss.push(`über ${c.km} km`);const tot=c.quali.length+(c.km?1:0);return {miss,score:tot?(tot-miss.length)/tot:1,full:!miss.length}}
+function effOf(t,r,part){const C=S.cost,isNew=!(t.k||[]).includes(r.firma),pct=C.admin+(isNew?C.setup:0)+(part?C.handover:0);return {isNew,eff:t.c*(1+pct/100)}}
+function elig(r,P,pi){const c=crit(r,P).at(pi),D=daysOf(r),ok=[],hid=[];let total=0;
+ for(const t of POOL){if(!t.r.includes(c.label))continue;total++;const free=D.filter(d=>dv(t,d).s==='free');if(!free.length){hid.push(t);continue}
+  ok.push({t,free,m:match(t,c),...effOf(t,r,free.length<D.length)})}
+ ok.sort((a,b)=>b.m.score-a.m.score||b.free.length-a.free.length||a.eff-b.eff);return {ok,hid,total}}
+function otherRole(cells,pi,id,d){for(const k in cells){const [a,b,c]=k.split('|');if(+a!==pi&&b===id&&+c===d)return true}return false}
+function suggest(r,P,keepV,only){const cells={},D=daysOf(r),ex=P.ex||{},exd=P.exd||{};for(const k in P.cells||{}){const v=P.cells[k];if(['b','s','r','h'].includes(v)||(keepV&&v==='v'))cells[k]=v}
+ const CR=crit(r,P),order=CR.map((c,pi)=>pi).sort((a,b)=>elig(r,P,a).ok.filter(x=>x.m.full).length/CR.at(a).anzahl-elig(r,P,b).ok.filter(x=>x.m.full).length/CR.at(b).anzahl);
+ order.forEach(pi=>{const c=CR.at(pi),{ok}=elig(r,P,pi),has=x=>D.some(d=>cells[ck(pi,x.t.id,d)]),cnt=d=>ok.filter(x=>cells[ck(pi,x.t.id,d)]).length;
+  const pool=ok.filter(x=>x.m.full&&!(ex[pi]||[]).includes(x.t.id)).sort((a,b)=>a.eff-b.eff||a.t.km-b.t.km);
+  for(const x of [...pool.filter(has),...pool.filter(x=>!has(x))])for(const d of x.free){const k=ck(pi,x.t.id,d);if(only&&!only.has(d)||exd[k]||cells[k]||cnt(d)>=c.anzahl||otherRole(cells,pi,x.t.id,d))continue;cells[k]='v'}});
+ return cells}
+function stats(r,P){const D=daysOf(r),cells=P?.ok?P.cells:{},cnt={};
+ for(const k in cells){const [a,,d]=k.split('|'),key=a+'|'+d;cnt[key]=cnt[key]||{b:0,s:0,r:0,h:0,v:0};cnt[key][cells[k]]++}
+ const Z={need:0,conf:0,sent:0,held:0,plan:0};
+ const roles=crit(r,P).map((c,pi)=>{const o={c,need:0,conf:0,sent:0,held:0,plan:0};for(const d of D){const x=cnt[pi+'|'+d]||{b:0,s:0,r:0,h:0,v:0},m=n=>Math.min(c.anzahl,n)*HD;o.need+=c.anzahl*HD;o.conf+=m(x.b);o.sent+=m(x.b+x.s);o.held+=m(x.b+x.s+x.r+x.h);o.plan+=m(x.b+x.s+x.r+x.h+x.v)}for(const k in Z)Z[k]+=o[k];return o});
+ return {roles,...Z,pct:pc(Z.conf,Z.need),spct:pc(Z.sent,Z.need),hpct:pc(Z.held,Z.need),ppct:pc(Z.plan,Z.need)}}
+const lohn=t=>Math.round(t.c/1.21*100)/100;
+const REF=r=>'A-'+String(r.id).toUpperCase()+'-'+(r.received||'').slice(0,5).replace('.','');
+const short=n=>{const a=n.split(' ');return a.at(0)+' '+(a.at(-1)||'').at(0)+'.'};
+const in7=()=>new Date(Date.now()+7*DAY).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+const city=r=>(r.adresse||'').split(',').at(-1).trim().replace(/^\d+\s*/,'')||'der Region';
+function cthread(r,P){return [{k:'recv',at:r.received,h:`<b>Anfrage erhalten.</b> Vielen Dank, Ihre Anfrage ${esc(REF(r))} ist bei uns eingegangen. Wir prüfen sie und melden uns.`},...(P?.cmsg||[])]}
+const CST={recv:['Anfrage erhalten','new'],work:['In Bearbeitung','draft'],offer:['Angebot erhalten','wait'],acc:['Angebot angenommen','wait'],done:['Einsatz bestätigt','ok']};
+const cstatus=(r,P)=>CST[[...cthread(r,P)].reverse().find(m=>CST[m.k])?.k||'recv'];
+const threadHTML=(r,P)=>`<div class="wa">${cthread(r,P).map(m=>`<div class="bubble${m.me?' out':''}"><small class="bt">${m.me?'Kunde · ':''}${esc(m.at)}</small>${m.h}</div>`).join('')}</div>`;
+function line(r,P,pi,t){const c=crit(r,P).at(pi),D=daysOf(r),mine=D.filter(d=>P.cells[ck(pi,t.id,d)]);if(!mine.length)return null;
+ const n=x=>mine.filter(d=>P.cells[ck(pi,t.id,d)]===x).length,bd=mine.filter(d=>P.cells[ck(pi,t.id,d)]==='b');
+ return {t,c,pi,...effOf(t,r,mine.length<D.length),rate:RATE[c.label]||32,h:mine.length*HD,hb:bd.length*HD,from:iso(mine.at(0)),to:iso(mine.at(-1)),bfrom:bd.length?iso(bd.at(0)):'',bto:bd.length?iso(bd.at(-1)):'',n:mine.length,nb:n('b'),ns:n('s'),nr:n('r'),nh:n('h'),nv:n('v'),of:D.length}}
+function offerOf(r,P){const st=stats(r,P),pos=st.roles.map((x,pi)=>({c:x.c,pi,h:x.plan,need:x.need,rate:RATE[x.c.label]||32})).filter(x=>x.h).map(x=>({...x,sum:x.h*x.rate}));
+ const net=pos.reduce((s,x)=>s+x.sum,0);return {pos,net,vat:net*.19,gross:net*1.19,h:pos.reduce((s,x)=>s+x.h,0),need:st.need}}
+const plan=id=>S.plans[id];
+const status=id=>{const p=plan(id);if(!p)return ['Neu','new'];if(!p.ok)return ['Anforderung prüfen','new'];if(p.einsatz)return ['Einsatz bestätigt','ok'];if(p.offer?.acc)return ['Zusagen einholen','wait'];if(p.offer)return ['Angebot beim Kunden','wait'];return ['In Planung','draft']};
+const logIt=(P,t)=>{P.log=[{at:stampNow(),t},...(P.log||[])].slice(0,10)};
+const TABS=[['req','Anforderung'],['plan','Planung'],['offer','Angebot'],['commit','Zusagen'],['einsatz','Einsatzbestätigung']];
+const tabOK=(P,k)=>k==='req'||!!(P.ok&&(k==='plan'||(k==='offer'&&Object.keys(P.cells).length)||(k==='commit'&&P.offer?.acc)||(k==='einsatz'&&Object.values(P.cells).includes('b'))));
+const WORK='<b>Keine Rückfragen.</b> Wir bearbeiten Ihre Anfrage und stellen das Personal zusammen. Als Nächstes erhalten Sie Ihr Angebot.';
+function ensure(r){let P=S.plans[r.id];
+ if(!P){P=S.plans[r.id]={v:5,crit:crit(r),ok:false,cells:{},ex:{},log:[],tab:'req'};logIt(P,'Anforderung aus der Anfrage gelesen');save()}
+ return P}
+S.plans=S.plans||{};S.sel=S.sel||'s1';S.gran=S.gran||'w';S.cost=S.cost||{setup:15,handover:10,admin:8};
+for(const id in S.plans)if(S.plans[id].v!==5)delete S.plans[id];
+if(!S.plans.s2){const r=SAMPLE_REQ.at(1),P={v:5,crit:crit(r),ok:true,cells:{},ex:{},tab:'einsatz',log:[{at:'04.12.2026, 08:40',t:'Einsatzbestätigung an Sabine Ritter gesendet'},{at:'04.12.2026, 08:31',t:'Alle drei haben fest zugesagt'},{at:'03.12.2026, 18:10',t:'Kunde hat das Angebot angenommen'},{at:'03.12.2026, 17:15',t:'Angebot gesendet'},{at:'03.12.2026, 16:30',t:'Vorabinfo an drei Personen, alle passen'},{at:'03.12.2026, 16:05',t:'Anforderung bestätigt, Kunde informiert'}]};
+ P.cells=suggest(r,P);for(const k in P.cells)P.cells[k]='b';const o=offerOf(r,P);P.offer={at:'03.12.2026, 17:15',net:o.net,valid:'10.12.2026',acc:'03.12.2026, 18:10'};P.holdUntil='10.12.2026';P.einsatz={at:'04.12.2026, 08:40',sig:''};
+ P.cmsg=[{k:'work',at:'03.12.2026, 16:05',h:WORK},{k:'offer',at:'03.12.2026, 17:15',h:`<b>Ihr Angebot ist da.</b> 3 Personen, 05.01.2027 bis 26.02.2027, ${fh(o.h)}. ${eur(o.net)} netto zzgl. MwSt.<div class="btns"><span>Angebot ansehen</span><span>Annehmen</span></div>`},{k:'acc',me:1,at:'03.12.2026, 18:10',h:'Angebot angenommen'},{k:'done',at:'04.12.2026, 08:40',h:'<b>Einsatz bestätigt.</b> Schweißer/in: Dennis Krüger. Produktionshelfer/in: Tim Hoffmann, Kevin Schulz. Start 05.01.2027, Industriestraße 40.<div class="btns"><span>Einsatzbestätigung ansehen</span></div>'}];S.plans.s2=P}
+
+function renderInbox(){
+ const list=reqs(),by=t=>list.filter(r=>status(r.id).at(0)===t).length,cnt=s=>list.filter(r=>status(r.id).at(1)===s).length,ST=Object.fromEntries(list.map(r=>[r.id,stats(r,plan(r.id))]));
+ const tN=list.reduce((s,r)=>s+ST[r.id].need,0),tC=list.reduce((s,r)=>s+ST[r.id].conf,0),next=list.find(r=>status(r.id).at(1)!=='ok');
+ const st=[['Anfragen',list.length,`${cnt('new')} neu`,''],['Planung',cnt('new')+by('In Planung'),'in Arbeit','plan'],['Angebot',by('Angebot beim Kunden'),'beim Kunden',''],['Zusagen',by('Zusagen einholen'),'offen',''],['Einsatz',by('Einsatz bestätigt'),'bestätigt','']];
+ const NEXT={'Neu':'Anforderung prüfen','Anforderung prüfen':'Anforderung prüfen','In Planung':'Personal planen und Angebot erstellen','Angebot beim Kunden':'Antwort des Kunden abwarten','Zusagen einholen':'Feste Arbeitsanfragen senden'};
+ document.getElementById('formcard').innerHTML=`<div class="chan" style="background:var(--band)"><div><b>Posteingang</b><br><span>Anfragen aus WhatsApp, Teams und Web</span></div></div>
+ <section class="over" aria-label="Übersicht über den Ablauf"><ol class="pipe">${st.map(([l,n,sub,go],i)=>`<li>${go?`<button type="button" class="stage" data-stage="${go}">`:`<div class="stage">`}<span class="sn">${i+1}</span><b>${n}</b><span>${l}</span><small>${sub}</small>${go?'</button>':'</div>'}</li>`).join('')}</ol>
+ <p class="sumline"><b>${list.length} Anfragen</b> · ${fh(tN)} Bedarf · ${fh(tC)} zugesagt · <b class="${tN-tC?'warnt':''}">${fh(tN-tC)} offen</b></p>
+ ${next?`<p class="sumline">Als Nächstes: <button type="button" class="link" data-req="${esc(next.id)}">${esc(next.firma)}: ${NEXT[status(next.id).at(0)]}</button></p>`:''}</section>
+ <div class="inbox">${list.map(r=>{const [s,c]=status(r.id),x=ST[r.id];return `<button type="button" class="rq" data-req="${esc(r.id)}"><span class="pill ${c}">${s}</span><b>${esc(r.firma)}</b><span>${esc(r.pos.map(p=>p.anzahl+' × '+p.label).join(', '))} · <b class="${x.pct<100?'warnt':'okt'}">${x.pct} % zugesagt</b></span><span class="h">${esc(dt(r.start))}${r.ende?' bis '+esc(dt(r.ende)):''} · ${esc(r.adresse||'')} · eingegangen ${esc(r.received)}${r.fresh?' · aus Ihrem Formular':''}</span><span class="h">Kunde sieht: <b>${cstatus(r,plan(r.id)).at(0)}</b></span></button>`}).join('')}</div>
+ ${S.sent.kunde?.snap?'':`<p class="note" style="padding:0 18px 18px">Senden Sie die Basis-Anfrage ab, dann erscheint sie hier ganz oben.</p>`}`;
+ document.getElementById('side').innerHTML=`<section class="card sec"><h2>Stand</h2><div class="stats"><span><b>${cnt('new')}</b> neu</span><span><b>${by('In Planung')}</b> in Planung</span><span><b>${by('Angebot beim Kunden')}</b> Angebot beim Kunden</span><span><b>${by('Zusagen einholen')}</b> Zusagen offen</span><span><b>${cnt('ok')}</b> Einsatz bestätigt</span></div>
+ <p class="note">Jede Anfrage kommt mit bestätigter Zusammenfassung und Version. Rückfragen sind vorher im Chat geklärt.</p></section>
+ <section class="card sec"><h2>Beispieldaten</h2><p class="note" style="margin:0">Die Anfragen und der Mitarbeiterpool sind erfunden, ebenso Entfernungen, Löhne und Preise.</p></section>`;
+}
+function renderPlan(){
+ const r=reqById(S.sel)||reqs().at(0);S.sel=r.id;const P=ensure(r),C=crit(r,P),locked=false,D=daysOf(r),W=weeksOf(r),st=stats(r,P);
+ let tab=P.tab||(P.ok?'plan':'req');if(!tabOK(P,tab))tab=P.ok?'plan':'req';
+ const done={req:!!P.ok,plan:!!P.offer,offer:!!P.offer?.acc,commit:P.ok&&st.pct>=100,einsatz:!!P.einsatz};
+ const steps=`<nav class="tabs" aria-label="Schritte"><ol>${TABS.map(([k,l],i)=>`<li><button type="button" data-tab="${k}"${k===tab?' aria-current="step"':''}${tabOK(P,k)?'':' disabled'} class="${done[k]?'done':''}"><span>${done[k]?'✓':i+1}</span>${l}</button></li>`).join('')}</ol></nav>`;
+ const chan=`<div class="chan" style="background:var(--band)"><div><b>${esc(r.firma)}</b><br><span>${esc(dt(r.start))}${r.ende?' bis '+esc(dt(r.ende)):''} · ${esc(r.zeiten||'Zeiten offen')} · ${esc(r.adresse||'')}</span></div><button type="button" class="modeb" data-nav="posteingang">Zum Posteingang</button></div>${steps}`;
+ const thrC=`<section class="card sec"><h2>Kunde sieht (WhatsApp)</h2><p class="h" style="margin:4px 0 0">Status beim Kunden: <b>${cstatus(r,P).at(0)}</b></p>${threadHTML(r,P)}</section>`;
+ const logC=thrC+`<section class="card sec"><h2>KI und Regeln</h2><p style="margin:0">Die KI liest die Anfrage, plant nur Personen ein, die frei sind und alle bestätigten Kriterien erfüllen, und schreibt die Nachrichten. Die Vorabinfo an Mitarbeitende ist unverbindlich; fest angefragt wird erst nach Annahme des Angebots. Leistung oder Verhalten werden nicht bewertet. Die Disposition entscheidet.</p>
+ ${(P.log||[]).length?`<h3 style="font-size:15px;margin:12px 0 0">Protokoll</h3><ul class="log">${P.log.map(l=>`<li>${esc(l.at)}: ${esc(l.t)}</li>`).join('')}</ul>`:''}</section>`;
+ if(tab==='req'){
+  const QUALS=[...new Set([...POOL.flatMap(t=>t.q),...r.pos.flatMap(p=>p.quali||[])])].sort(),ROLESL=[...new Set([...Object.keys(RATE),...C.map(c=>c.label),...r.pos.map(p=>p.label)])];
+  const crit1=(c,pi)=>{const {ok,total}=elig(r,P,pi),full=ok.filter(x=>x.m.full).length,o=r.pos.at(pi),chg=!o||o.label!==c.label||o.anzahl!==c.anzahl||(o.quali||[]).join()!==c.quali.join();
+   return `<section class="role"><div class="rhead"><h3>Rolle ${pi+1}</h3><span class="pill ${chg?'draft':'new'}">${chg?'geändert':'aus der Anfrage'}</span></div>
+   <div class="cgrid"><div class="f"><label for="cr-${pi}-label">Berufsprofil</label><select id="cr-${pi}-label" data-cr="${pi}" data-k="label"${ROLESL.includes(c.label)?'':''}>${ROLESL.map(l=>`<option${l===c.label?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
+   <div class="f"><label for="cr-${pi}-anzahl">Anzahl Personen</label><input id="cr-${pi}-anzahl" type="number" min="1" max="20" inputmode="numeric" data-cr="${pi}" data-k="anzahl" value="${c.anzahl}"></div>
+   <div class="f full"><span class="lab" id="cq-${pi}">Qualifikationen (Muss)</span><div class="cchips" role="group" aria-labelledby="cq-${pi}">${c.quali.map((q,qi)=>`<span class="cchip">${esc(q)}<button type="button" data-delq="${pi}|${qi}" aria-label="${esc(q)} entfernen">×</button></span>`).join('')}
+    <select id="cq-${pi}-add" data-addq="${pi}" aria-label="Qualifikation hinzufügen" style="width:auto"><option value="">+ Qualifikation</option>${QUALS.filter(q=>!c.quali.includes(q)).map(q=>`<option>${esc(q)}</option>`).join('')}</select></div></div>
+   <div class="f"><label for="cr-${pi}-km">Entfernung zum Einsatzort</label><select id="cr-${pi}-km" data-cr="${pi}" data-k="km">${KMS.map(k=>`<option value="${k}"${k===c.km?' selected':''}>${k?'bis '+k+' km':'egal'}</option>`).join('')}</select></div></div>
+   <p class="hit">${total} mit diesem Profil im Pool · ${ok.length} im Zeitraum frei · <b>${full} ${full===1?'erfüllt':'erfüllen'} alle Kriterien</b></p></section>`};
+  document.getElementById('formcard').innerHTML=`${chan}<section class="sec"><h3 style="font-size:19px">Was wird gebraucht?</h3><p class="h" style="margin:4px 0 0">Die KI hat diese Kriterien aus der Anfrage gelesen. Bitte prüfen, anpassen oder Kriterien entfernen. Danach sucht sie passendes Personal.</p></section>
+  ${C.map(crit1).join('')}<div class="sec" style="border-top:1px solid var(--line)"><button type="button" class="pri" id="confcrit"${C.every(c=>c.anzahl>0)?'':' disabled'}>Anforderung bestätigen und Personal suchen</button>${(P.cmsg||[]).some(m=>m.k==='work')?'':'<p class="h" style="margin:8px 0 0">Dabei erhält der Kunde per WhatsApp: „Keine Rückfragen. Wir bearbeiten Ihre Anfrage.“</p>'}</div>`;
+  document.getElementById('side').innerHTML=`<section class="card sec"><h2>Aus der Anfrage</h2><table class="money-t">${[['Kunde',r.firma],['Ansprechpartner',r.contact],['Freigabe an',r.email],['Zeitraum',`${dt(r.start)}${r.ende?' bis '+dt(r.ende):''}`],['Arbeitstage',`${D.length} Tage, ${fh(D.length*HD)} pro Person`],['Arbeitszeiten',r.zeiten],['Einsatzort',r.adresse],['Angefragt',r.pos.map(p=>`${p.anzahl} × ${p.label}${p.quali?.length?' ('+p.quali.join(', ')+')':''}`).join('; ')]].filter(x=>x.at(1)).map(([k,v])=>`<tr><th scope="row">${k}</th><td style="white-space:normal">${esc(String(v))}</td></tr>`).join('')}</table>
+  <p class="note">Zeitraum und Ort ändert der Kunde in seiner Anfrage. Die Kriterien links legt die Disposition fest.</p></section>${logC}`;
+  return}
+ const L=C.flatMap((c,pi)=>POOL.map(t=>line(r,P,pi,t)).filter(Boolean)),sum=f=>L.reduce((s,x)=>s+f(x),0),hold=P.holdUntil||in7();
+ const first=x=>esc(x.t.n.split(' ').at(0)),bub=(h,b)=>`<div class="wa"><div class="bubble">${h}<div class="btns">${b.map(x=>`<span>${x}</span>`).join('')}</div></div></div>`;
+ const hmsg=x=>`Hallo ${first(x)}, kurze Vorabinfo von deiner Agentur: Wir planen dich als <b>${esc(x.c.label)}</b> ein, ${esc(dt(x.from))} bis ${esc(dt(x.to))} (${x.n} Arbeitstage) in ${esc(city(r))}.<br><b>Noch unverbindlich.</b> Wir halten dir die Tage bis ${esc(hold)} frei. Die feste Anfrage folgt, sobald der Kunde bestätigt. Passt das grundsätzlich?`;
+ const smsg=x=>`Hallo ${first(x)}, der Kunde hat bestätigt. <b>Feste Arbeitsanfrage:</b><br><b>${esc(x.c.label)}</b> bei ${esc(r.firma)}, ${esc(r.adresse||'')}<br>${esc(dt(x.from))} bis ${esc(dt(x.to))}, ${x.n} Arbeitstage${r.zeiten?', '+esc(r.zeiten):''}<br>Stundenlohn ${eur(lohn(x.t))} brutto<br>Kannst du den Einsatz verbindlich übernehmen?`;
+ const costC=`<section class="card sec"><details><summary><b>Kostenannahmen</b></summary><p class="h" style="margin:8px 0">In Prozent der Lohnkosten der Person. Jede Agentur stellt ihre Werte selbst ein.</p>
+ ${[['setup','Einarbeitung, wenn neu beim Kunden'],['handover','Übergabe, wenn nicht alle Tage'],['admin','Verwaltung, immer']].map(([k,l])=>`<div class="f cost"><label for="cost-${k}">${l}</label><span class="pct"><input id="cost-${k}" type="number" min="0" max="50" step="1" inputmode="numeric" data-cost="${k}" value="${S.cost[k]}"> %</span></div>`).join('')}
+ <p class="note">Lohnkosten, Kundenpreise und Personen sind Beispielwerte.</p></details></section>`;
+ /* ---------- Angebot ---------- */
+ if(tab==='offer'){const o=offerOf(r,P),valid=P.offer?.valid||in7(),same=P.offer&&Math.abs(P.offer.net-o.net)<.01;
+  const pH=sum(x=>x.h),pC=sum(x=>x.h*x.eff),pR=sum(x=>x.h*x.rate);
+  document.getElementById('formcard').innerHTML=`${chan}<section class="sec offer" aria-labelledby="offh"><div class="rhead"><h3 id="offh" tabindex="-1">Angebot an ${esc(r.firma)}</h3><span class="pill ${P.offer?.acc?'ok':P.offer?'wait':'draft'}">${P.offer?.acc?'Angenommen '+esc(P.offer.acc):P.offer?(same?'Beim Kunden seit '+esc(P.offer.at):'Geändert seit dem Versand'):'Entwurf'}</span></div>
+  <p class="h" style="margin:4px 0 10px">Aus der Personalplanung · ${esc(REF(r))} · gültig bis ${esc(valid)}</p>
+  ${o.pos.length?`<div class="scroll"><table class="money-t offt"><thead><tr><th scope="col">Position</th><th scope="col">Personen</th><th scope="col">Stunden</th><th scope="col">Satz</th><th scope="col">Betrag</th></tr></thead><tbody>
+  ${o.pos.map(x=>`<tr><th scope="row">${esc(x.c.label)}<small>${x.c.quali.length?esc(x.c.quali.join(', '))+' · ':''}${esc(dt(r.start))} bis ${esc(dt(r.ende||r.start))}</small></th><td>${x.c.anzahl}</td><td>${fh(x.h)}</td><td>${eur(x.rate)}</td><td>${eur(x.sum)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><th scope="row" colspan="4">Netto</th><td>${eur(o.net)}</td></tr><tr><th scope="row" colspan="4">MwSt. 19 %</th><td>${eur(o.vat)}</td></tr><tr class="tot"><th scope="row" colspan="4">Gesamt</th><td>${eur(o.gross)}</td></tr></tfoot></table></div>`:'<p class="h">Noch nichts geplant.</p>'}
+  ${o.h<o.need?`<p class="warnbox">${fh(o.need-o.h)} sind noch nicht geplant und stehen nicht im Angebot. Zurück zur Planung oder so senden und später ergänzen.</p>`:''}
+  <p class="note">Ohne Namen: Das Angebot bepreist Rollen und Stunden. Die Namen folgen mit der Einsatzbestätigung. Sagt jemand ab, plant die KI Ersatz und das Angebot bleibt gültig. Bis ${esc(valid)} bleiben die eingeplanten Personen vorgemerkt.</p>
+  <div class="row">${P.offer?.acc?`<button type="button" class="pri" data-tab="commit">Weiter: Zusagen einholen</button>`:same?`<button type="button" class="pri" disabled>Angebot gesendet</button>`:`<button type="button" class="pri" id="sendoffer"${o.pos.length?'':' disabled'}>${P.offer?'Aktualisiertes Angebot senden':'Angebot senden'}</button>`}<span class="h">Per WhatsApp an ${esc(r.contact||'den Kunden')}, PDF per E-Mail an ${esc(r.email||'die Freigabe-Adresse')}.</span></div></section>`;
+  document.getElementById('side').innerHTML=`${P.offer&&!P.offer.acc?`<section class="card sec"><h2>Antwort des Kunden</h2><p class="h" style="margin:4px 0 10px">Vorschau: Im Produkt tippt der Kunde in WhatsApp auf „Annehmen“ oder bestätigt per E-Mail.</p><div class="row" style="margin:0"><button type="button" class="yes" id="cacc">Kunde nimmt an (Demo)</button></div></section>`:''}
+  <section class="card sec"><h2>Kalkulation (intern)</h2><p class="h" style="margin:4px 0 0">Aus der Planung, mit den eingeplanten Personen. Der Kunde sieht das nicht.</p>
+  ${C.map((c,pi)=>{const ls=L.filter(x=>x.pi===pi);return `<h3 class="sh">${c.anzahl} × ${esc(c.label)}</h3>${ls.length?`<ul class="sumlist">${ls.map(x=>`<li><div><b>${esc(x.t.n)}</b><span class="h">${dt(x.from)} – ${dt(x.to)}${x.n<x.of?` (${x.n} von ${x.of} Tagen)`:''} · ${fh(x.h)} · ${eur(x.eff)}/h</span></div><div class="pr"><span class="money">${eur(x.h*x.eff)}</span><small>DB ${eur(x.h*(x.rate-x.eff))}</small></div></li>`).join('')}</ul>`:'<p class="h">Noch niemand eingeplant.</p>'}`}).join('')}
+  <table class="money-t"><tr><th scope="row">Geplante Stunden</th><td>${fh(pH)}</td></tr><tr><th scope="row">Umsatz zum Kundenpreis</th><td>${eur(pR)}</td></tr><tr><th scope="row">Kosten inkl. Aufschläge</th><td>${eur(pC)}</td></tr><tr class="tot"><th scope="row">Deckungsbeitrag</th><td>${eur(pR-pC)}${pR?` <small>(${Math.round((pR-pC)/pR*100)} %)</small>`:''}</td></tr></table>
+  <p class="note">Ändert sich die Besetzung später, ändern sich Kosten und Deckungsbeitrag, nicht der Preis.</p></section>${costC}${logC}`;
+  return}
+ /* ---------- Einsatzbestätigung ---------- */
+ if(tab==='einsatz'){const conf=L.filter(x=>x.nb),sig=conf.map(x=>x.t.id+x.nb).join(),same=P.einsatz&&P.einsatz.sig===sig;
+  document.getElementById('formcard').innerHTML=`${chan}<section class="sec offer" aria-labelledby="einh"><div class="rhead"><h3 id="einh" tabindex="-1">Einsatzbestätigung an ${esc(r.firma)}</h3><span class="pill ${P.einsatz?'ok':'draft'}">${P.einsatz?(same?'Gesendet '+esc(P.einsatz.at):'Geändert seit dem Versand'):'Entwurf'}</span></div>
+  <p class="h" style="margin:4px 0 10px">${esc(REF(r))} · Einsatzort ${esc(r.adresse||'')} · ${esc(r.zeiten||'')}</p>
+  ${C.map((c,pi)=>{const ls=conf.filter(x=>x.pi===pi);return `<h4 class="sub-h">${c.anzahl} × ${esc(c.label)}</h4>${ls.length?`<ul class="sumlist">${ls.map(x=>`<li><div><b>${esc(x.t.n)}</b><span class="h">${esc(dt(x.bfrom))} bis ${esc(dt(x.bto))}${x.nb<x.of?` (${x.nb} von ${x.of} Tagen)`:''}${x.c.quali.length?' · '+esc(x.c.quali.join(', ')):''}</span></div><div class="pr"><small class="okt">✓ zugesagt</small></div></li>`).join('')}</ul>`:'<p class="h">Noch keine Zusage.</p>'}`}).join('')}
+  ${st.pct<100?`<p class="warnbox">${fh(st.need-st.conf)} haben noch keine feste Zusage. Sie können jetzt bestätigen und Namen nachreichen.</p>`:''}
+  <p class="note">Arbeitnehmerüberlassung: Vor Einsatzbeginn braucht es den Überlassungsvertrag und die namentliche Nennung der Mitarbeitenden. Diese Bestätigung ist eine Vorlage, bitte rechtlich prüfen lassen.</p>
+  <div class="row">${same?`<button type="button" class="pri" disabled>Einsatzbestätigung gesendet</button>`:`<button type="button" class="pri" id="sendeinsatz"${conf.length?'':' disabled'}>${P.einsatz?'Aktualisierte Bestätigung senden':'Einsatzbestätigung senden'}</button>`}<span class="h">Per WhatsApp an ${esc(r.contact||'den Kunden')}, PDF per E-Mail an ${esc(r.email||'die Freigabe-Adresse')}.</span></div></section>`;
+  document.getElementById('side').innerHTML=logC;return}
+ /* ---------- Planung & Zusagen (Board) ---------- */
+ const isC=tab==='commit';
+ const cols=S.gran==='d'?D.map(d=>({key:d,days:[d],lab:`${WD.at((new Date(d).getUTCDay()+6)%7)} ${ddm(d)}`,sub:`KW ${kw(d)}`})):W.map(w=>{const ds=D.filter(d=>d>=w&&d<w+7*DAY);return {key:w,days:ds,lab:`KW ${kw(w)}`,sub:`ab ${ddm(w)} · ${ds.length} ${ds.length===1?'Tag':'Tage'}`}}).filter(c=>c.days.length);
+ const bar=(c,se,h,p)=>`<div class="bar2" aria-hidden="true"><i class="p" style="width:${p}%"></i><i class="h" style="width:${h}%"></i><i class="s" style="width:${se}%"></i><i class="c" style="width:${c}%"></i></div>`;
+ const SYM={b:'✓',s:'✉',r:'●',h:'◔',v:'–',f:'?'},WORDS={b:'zugesagt',s:'fest angefragt',r:'vorgemerkt, passt',h:'vorgemerkt, wartet auf Antwort',v:'geplant',f:'frei'},ORD=['b','s','r','h','v'];
+ const cellB=(pi,t,col)=>{const av=col.days.filter(d=>dv(t,d).s==='free'&&!otherRole(P.cells,pi,t.id,d));
+  if(!av.length){const d0=col.days.find(d=>dv(t,d).s!=='free');if(d0===undefined)return '<td class="busy">andere Rolle</td>';const a=dv(t,d0);return `<td class="${a.s}" title="${esc(a.l)}">${esc(a.l)}</td>`}
+  const n=av.length,tot=col.days.length,cn={};for(const d of av){const v=P.cells[ck(pi,t.id,d)]||'f';cn[v]=(cn[v]||0)+1}
+  const k=ORD.find(x=>cn[x])||'f',m=cn[k]||n,part=m<tot,lab=part?`${SYM[k]} <small>${m}/${tot}</small>`:SYM[k],wd=part?`${m} von ${tot} Tagen ${WORDS[k]}`:WORDS[k];
+  if(!['v','f'].includes(k))return `<td class="cb"><span class="c ${k}" title="${wd}" role="img" aria-label="${esc(t.n)}, ${col.lab}: ${wd}">${lab}</span></td>`;
+  return `<td class="cb"><button type="button" class="c ${k}" id="c-${pi}-${t.id}-${col.key}" data-cell="${pi}|${t.id}|${av.join(',')}" aria-pressed="${k==='v'}" aria-label="${esc(t.n)}, ${col.lab}: ${wd}. ${k==='v'?'Antippen gibt frei':'Antippen plant ein'}" title="${wd}">${lab}</button></td>`};
+ const row=(pi,x)=>{const t=x.t,c=C.at(pi),cs=D.map(d=>P.cells[ck(pi,t.id,d)]),has=v=>cs.includes(v),key=pi+'|'+t.id;
+  const rs=has('s')?`<span class="rs s">✉ fest angefragt ${esc((P.sentAt||{})[key]||'')}</span>`:has('v')?'<span class="rs v">– geplant, noch nicht informiert</span>':has('h')?'<span class="rs h">◔ vorgemerkt, wartet auf Antwort</span>':has('r')?`<span class="rs h">● vorgemerkt bis ${esc(hold)}</span>`:'<span class="rs b">✓ hat fest zugesagt</span>';
+  const mp=Math.round(x.m.score*100),why=x.m.full?'Erfüllt alle Kriterien':'Fehlt: '+x.m.miss.join(', ');
+  const act=isC?(has('v')||has('h')||has('r')?`<button type="button" class="link" data-send="${key}">Fest anfragen</button>`:''):(has('v')?`<button type="button" class="link" data-hold="${key}">Vormerken</button>`:'');
+  return `<tr><th scope="row"><span class="rtop"><span class="rp">${esc(c.label)}</span><span class="mt ${mp===100?'full':mp>=50?'mid':'low'}" title="${esc(why)}">Match ${mp} %<span class="vh"> · ${esc(why)}</span></span></span><b class="rn">${esc(t.n)}</b><span class="rx ${x.isNew?'new':'known'}">${x.isNew?'Neu beim Kunden':'Kennt den Kunden'}</span>${rs}
+  <span class="ra">${act}<button type="button" class="link" data-rm="${key}">Entfernen</button></span></th>${cols.map(col=>cellB(pi,t,col)).join('')}</tr>`};
+ const head=`<thead><tr><th scope="col">Team</th>${cols.map(c=>`<th scope="col">${c.lab}<small>${c.sub}</small></th>`).join('')}</tr></thead>`;
+ const F=FILT[r.id]=FILT[r.id]||{pi:null,gaps:false},who=st=>new Set(Object.entries(P.cells).filter(([k,v])=>st.includes(v)).map(([k])=>k.split('|').slice(0,2).join('|'))).size;
+ const nV=who(['v']),nFix=who(['v','h','r']);
+ const cov=(pi,col)=>{const ok=elig(r,P,pi).ok;let lo=99,ls=99,lh=99,lp=99;for(const d of col.days){const q={b:0,s:0,r:0,h:0,v:0};for(const x of ok){const s=P.cells[ck(pi,x.t.id,d)];if(s)q[s]++}lo=Math.min(lo,q.b);ls=Math.min(ls,q.b+q.s);lh=Math.min(lh,q.b+q.s+q.r+q.h);lp=Math.min(lp,q.b+q.s+q.r+q.h+q.v)}return {lo,ls,lh,lp}};
+ const vis=C.map((c,pi)=>pi).filter(pi=>(F.pi===null||F.pi===pi)&&(!F.gaps||st.roles.at(pi).plan<st.roles.at(pi).need));
+ const group=pi=>{const c=C.at(pi),rs=st.roles.at(pi),ok=elig(r,P,pi).ok,inPlan=ok.filter(x=>D.some(d=>P.cells[ck(pi,x.t.id,d)])),cv=cols.map(col=>cov(pi,col)),open=Math.max(0,...cv.map(x=>c.anzahl-x.lp)),hasR=v=>Object.entries(P.cells).some(([k,s])=>v.includes(s)&&k.startsWith(pi+'|'));
+  const hact=isC?(hasR(['v','h','r'])?`<button type="button" class="link" data-sendrole="${pi}">Alle fest anfragen</button>`:''):(hasR(['v'])?`<button type="button" class="link" data-holdrole="${pi}">Alle vormerken</button>`:'');
+  const gl=`<tr class="grp"><th scope="row"><b>${c.anzahl} × ${esc(c.label)}</b><span class="h">${isC?pc(rs.conf,rs.need)+' % zugesagt':pc(rs.plan,rs.need)+' % geplant'}${c.quali.length?' · '+esc(c.quali.join(', ')):''}</span>${hact}</th>${cv.map(x=>{const main=isC?x.lo:x.lp;return `<td class="sum ${main>=c.anzahl?(isC?'ok':'pl'):'gap'}">${main} / ${c.anzahl}${isC?(x.ls>x.lo?`<small>+${x.ls-x.lo} angefragt</small>`:''):(x.lh?`<small>${x.lh} vorgemerkt</small>`:'')}</td>`}).join('')}</tr>`;
+  const openRows=Array.from({length:open},(_,k)=>`<tr class="openr"><th scope="row"><span class="rtop"><span class="rp">${esc(c.label)}</span></span><b class="rn">Platz offen</b><button type="button" class="findb" data-find="${pi}">Person finden</button></th>${cv.map(x=>c.anzahl-x.lp>k?'<td class="opn">offen</td>':'<td></td>').join('')}</tr>`).join('');
+  return `<tbody class="rgrp">${gl}${inPlan.map(x=>row(pi,x)).join('')}${openRows}</tbody>`};
+ const capBtn=(x,pi)=>`<li><button type="button" class="capb" data-rf="${pi}" aria-pressed="${F.pi===pi}"><span><b>${x.c.anzahl} × ${esc(x.c.label)}</b> <span class="h">${fh(x.need)}</span></span><span>${isC?pc(x.conf,x.need):pc(x.plan,x.need)} %</span>${bar(pc(x.conf,x.need),pc(x.sent,x.need),pc(x.held,x.need),pc(x.plan,x.need))}</button></li>`;
+ const big=isC?`Projekt ist zu <b>${st.pct} %</b> fest zugesagt.`:`Projekt ist zu <b>${st.ppct} %</b> geplant.`;
+ const subl=isC?`${fh(st.conf)} von ${fh(st.need)} zugesagt${st.sent>st.conf?` · ${fh(st.sent-st.conf)} fest angefragt`:''}${st.plan>st.sent?` · ${fh(st.plan-st.sent)} noch nicht fest angefragt`:''}`:`${fh(st.plan)} von ${fh(st.need)} geplant${st.held?` · ${fh(st.held)} vorgemerkt`:''}`;
+ const action=isC?(nFix?`<button type="button" class="send" id="sendall">Feste Arbeitsanfrage senden (${nFix} ${nFix===1?'Person':'Personen'})</button><span class="h">Per WhatsApp mit Tätigkeit, Zeitraum und Stundenlohn.</span>`:''):(nV?`<button type="button" class="hold" id="holdall">Personal vormerken (${nV} ${nV===1?'Person':'Personen'})</button><span class="h">Unverbindliche Vorabinfo per WhatsApp. Blockt die Tage bis ${esc(hold)}.</span>`:'');
+ const help=isC?'Das Angebot ist angenommen. Jetzt fest anfragen (✉). Grün (✓) wird es, wenn die Person zusagt. Sagt jemand ab, plant die KI Ersatz ein (–).':'Die KI hat freie Kapazität geplant (–). Antippen: ? plant ein, – gibt frei und die KI plant Ersatz. Mit <b>Personal vormerken</b> geht eine unverbindliche Vorabinfo raus (◔), „Passt“ reserviert bis zum Ablauf des Angebots (●).';
+ const nextB=isC?`<button type="button" class="pri" data-tab="einsatz"${Object.values(P.cells).includes('b')?'':' disabled'}>Weiter: Einsatzbestätigung</button><span class="h">${Object.values(P.cells).includes('b')?`${st.pct} % zugesagt${st.pct<100?'. Namen lassen sich nachreichen.':'.'}`:'Möglich, sobald die erste Person fest zugesagt hat.'}</span>`
+  :`<button type="button" class="pri" data-tab="offer"${Object.keys(P.cells).length?'':' disabled'}>${P.offer?'Zum Angebot':'Weiter: Angebot erstellen'}</button><span class="h">${nV?`${nV} ${nV===1?'Person ist':'Personen sind'} noch nicht vorgemerkt. `:''}Der Preis ergibt sich aus Rollen und geplanten Stunden.</span>`;
+ document.getElementById('formcard').innerHTML=`${chan}
+ <section class="sec critsum"><p style="margin:0"><b>Anforderung bestätigt:</b> ${C.map(c=>`${c.anzahl} × ${esc(c.label)}${c.quali.length?' ('+esc(c.quali.join(', '))+')':''}${c.km?', bis '+c.km+' km':''}`).join(' · ')}</p></section>
+ <section class="sec status"><p class="big">${big}</p>${bar(st.pct,st.spct,st.hpct,st.ppct)}
+ <p class="h" style="margin:6px 0 0">${C.reduce((s,c)=>s+c.anzahl,0)} Personen in ${C.length} ${C.length===1?'Rolle':'Rollen'} · ${subl}${st.need>st.plan?` · <b class="warnt">${fh(st.need-st.plan)} offen</b>`:''}</p>
+ ${action?`<div class="row">${action}</div>`:''}
+ ${C.length>1?`<div class="rfilt" role="group" aria-label="Rollen filtern"><button type="button" data-rf="all" aria-pressed="${F.pi===null}">Alle Rollen</button><button type="button" data-gaps="1" aria-pressed="${F.gaps}">Nur offene Plätze</button></div><ul class="caps">${st.roles.map(capBtn).join('')}</ul>`:''}
+ <div class="tbar"><div class="seg" role="group" aria-label="Ansicht">${[['w','Wochen'],['d','Tage']].map(([k,l])=>`<button type="button" data-gran="${k}" aria-pressed="${S.gran===k}">${l}</button>`).join('')}</div>
+ <p class="legend" style="margin:0"><span class="lg free"><i>?</i>frei</span><span class="lg cv"><i>–</i>geplant</span><span class="lg chh"><i>◔</i>vorgemerkt</span><span class="lg crr"><i>●</i>passt</span><span class="lg cs"><i>✉</i>fest angefragt</span><span class="lg cb"><i>✓</i>zugesagt</span><span class="lg off">Urlaub</span></p></div>
+ <p class="h" style="margin:8px 0 0">${help} <button type="button" class="link" id="redraft">Neu planen</button></p></section>
+ <section class="sec team">${vis.length?`<div class="scroll"><table class="av board${S.gran==='d'?' day':''}">${head}${vis.map(group).join('')}</table></div>`:'<p class="h">Keine offenen Plätze. Alle Rollen sind eingeplant.</p>'}</section>
+ <section class="sec nextstep"><div class="row" style="margin:0">${nextB}</div></section>`;
+ const candPanel=()=>{if(!CAND||CAND.rid!==r.id||locked)return '';const pi=CAND.pi,c=C.at(pi);if(!c)return '';const cv=D.map(d=>({d,n:elig(r,P,pi).ok.filter(x=>P.cells[ck(pi,x.t.id,d)]).length})),short=cv.filter(x=>x.n<c.anzahl).map(x=>x.d);
+  const list=elig(r,P,pi).ok.filter(x=>!D.some(d=>P.cells[ck(pi,x.t.id,d)])).map(x=>{const fr=x.free.filter(d=>!otherRole(P.cells,pi,x.t.id,d));return {...x,fr,fs:short.filter(d=>fr.includes(d)).length}}).filter(x=>x.fr.length).sort((a,b)=>b.m.score-a.m.score||b.fs-a.fs||a.eff-b.eff);
+  return `<section class="card sec cand" id="candp" aria-labelledby="candh"><div class="rhead"><h2 id="candh" tabindex="-1">Personen für ${esc(c.label)}</h2><button type="button" class="link" id="candx">Schließen</button></div>
+  <p class="h" style="margin:4px 0 0">${short.length?`${short.length} ${short.length===1?'Tag ist':'Tage sind'} noch offen. Sortiert nach Match, dann freien offenen Tagen, dann Kosten.`:'Die Rolle ist voll eingeplant. Zum Tauschen erst eine Person entfernen.'}</p>
+  ${list.length?`<ul class="candl">${list.slice(0,5).map(x=>{const mp=Math.round(x.m.score*100),why=x.m.full?'Erfüllt alle Kriterien':'Fehlt: '+x.m.miss.join(', '),ex=(P.ex[pi]||[]).includes(x.t.id);return `<li><div><span class="rtop"><span class="rp">${esc(c.label)}</span><span class="mt ${mp===100?'full':mp>=50?'mid':'low'}" title="${esc(why)}">Match ${mp} %</span></span><b class="rn">${esc(x.t.n)}</b><span class="rx ${x.isNew?'new':'known'}">${x.isNew?'Neu beim Kunden':'Kennt den Kunden'}${ex?' · entfernt':''}</span><span class="h">${short.length?`${x.fs} von ${short.length} offenen Tagen frei`:`${x.fr.length} Tage frei`} · ${eur(x.eff)}/h · ${x.t.km} km${x.m.full?'':' · '+esc(why)}</span></div><button type="button" data-plan="${pi}|${x.t.id}"${short.length&&!x.fs?' disabled':''}>Einplanen</button></li>`}).join('')}</ul>${list.length>5?`<p class="note">${list.length-5} weitere passen weniger gut.</p>`:''}`:'<p class="note">Niemand mit diesem Profil ist an den offenen Tagen frei. Kriterien prüfen oder Kunden informieren.</p>'}</section>`};
+
+ const pend=isC?L.filter(x=>x.ns):L.filter(x=>x.nh),toSend=isC?L.filter(x=>x.nv||x.nh||x.nr):L.filter(x=>x.nv),mk=isC?smsg:hmsg,rk=isC?'reply':'hreply',yes=isC?'Sagt zu':'Passt',no=isC?'Sagt ab':'Geht nicht';
+ document.getElementById('side').innerHTML=`${candPanel()}
+ ${toSend.length?`<section class="card sec"><h2>${isC?'Feste Arbeitsanfrage':'Vorabinfo (unverbindlich)'}</h2><p class="h" style="margin:4px 0 10px">So sieht die WhatsApp an ${esc(toSend.at(0).t.n)} aus. Jede Person bekommt ihre eigenen Tage${isC?' und ihren Stundenlohn':''}.</p>${bub(mk(toSend.at(0)),isC?['Zusagen','Absagen']:['Passt','Geht nicht'])}
+ <div class="row">${isC?`<button type="button" class="send" id="sendall2">Feste Arbeitsanfrage senden (${nFix})</button>`:`<button type="button" class="hold" id="holdall2">Personal vormerken (${nV})</button>`}</div></section>`:''}
+ ${pend.length?`<section class="card sec"><h2>Warten auf Antwort</h2><p class="h" style="margin:4px 0 10px">Vorschau: Antworten simulieren. Im Produkt tippt die Person in WhatsApp.</p>
+ <ul class="waitl">${pend.map(x=>`<li class="waitp"><div><b>${esc(x.t.n)}</b><span class="h">${esc(x.c.label)} · ${isC?'fest angefragt':'vorgemerkt'} ${esc(((isC?P.sentAt:P.heldAt)||{})[x.pi+'|'+x.t.id]||'')}</span><details><summary>Nachricht ansehen</summary>${bub(mk(x),isC?['Zusagen','Absagen']:['Passt','Geht nicht'])}</details></div><div class="yn"><button type="button" class="yes" data-${rk}="${x.pi}|${x.t.id}|y" aria-label="${esc(x.t.n)}: ${yes}">${yes}</button><button type="button" data-${rk}="${x.pi}|${x.t.id}|n" aria-label="${esc(x.t.n)}: ${no}">${no}</button></div></li>`).join('')}</ul>
+ ${pend.length>1?`<div class="row"><button type="button" class="link" data-${rk}="all">${isC?'Alle sagen zu':'Alle passen'} (Demo)</button></div>`:''}</section>`:''}
+ ${logC}`;
+}
+function agencyClick(e){
+ const t=e.target,rq=t.closest('[data-req]'),sg=t.closest('[data-stage]');
+ if(sg){const r=reqs().find(x=>status(x.id).at(0)==='In Planung')||reqs().find(x=>status(x.id).at(1)==='new');if(r){S.sel=r.id;save()}location.hash=sg.dataset.stage;return}
+ if(rq){S.sel=rq.dataset.req;save();location.hash='plan';return}
+ const r=reqById(S.sel),P=r&&plan(r.id),b=t.closest('button');if(!P||!b)return;const D=daysOf(r),C=crit(r,P),nm=id=>person(id)?.n,re=()=>{save();renderPlan()};
+ const showCand=pi=>{CAND={rid:r.id,pi:+pi};re();const h=document.getElementById('candh');h?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});h?.focus({preventScroll:true})};
+ const persons=keys=>[...new Set(keys.map(k=>k.split('|').slice(0,2).join('|')))];
+ const decline=(pi,id,what)=>{const before=new Set(persons(Object.keys(P.cells)));for(const k in P.cells)if(k.startsWith(pi+'|'+id+'|')&&P.cells[k]!=='b')delete P.cells[k];P.ex[pi]=[...new Set([...(P.ex[pi]||[]),id])];P.cells=suggest(r,P,true);
+  const added=persons(Object.keys(P.cells)).filter(k=>!before.has(k)).map(k=>nm(k.split('|').at(1)));logIt(P,`${nm(id)} ${what}${added.length?', KI plant '+added.join(', ')+' ein':', keine weitere passende Person frei'}`);showCand(pi)};
+ const moveTo=(from,to,filter,stampKey,label)=>{const now=stampNow(),whoS=new Set();P[stampKey]=P[stampKey]||{};for(const k in P.cells){const [pi,id]=k.split('|');if(!from.includes(P.cells[k])||!filter(pi,id))continue;P.cells[k]=to;P[stampKey][pi+'|'+id]=now;whoS.add(nm(id))}if(whoS.size)logIt(P,`${label} an ${[...whoS].join(', ')}`)};
+ if(b.dataset.tab){P.tab=b.dataset.tab;CAND=null;re();window.scrollTo(0,0);document.querySelector(`[data-tab="${P.tab}"]`)?.focus();return}
+ if(b.dataset.find!==undefined){showCand(b.dataset.find);return}
+ if(b.id==='candx'){const pi=CAND?.pi;CAND=null;re();document.querySelector(`[data-find="${pi}"]`)?.focus();return}
+ if(b.dataset.rf!==undefined){const F=FILT[r.id]=FILT[r.id]||{pi:null,gaps:false};F.pi=b.dataset.rf==='all'||F.pi===+b.dataset.rf?null:+b.dataset.rf;re();document.querySelector(`[data-rf="${b.dataset.rf}"]`)?.focus();return}
+ if(b.dataset.gaps){const F=FILT[r.id]=FILT[r.id]||{pi:null,gaps:false};F.gaps=!F.gaps;re();document.querySelector('[data-gaps]')?.focus();return}
+ if(b.dataset.gran){S.gran=b.dataset.gran;re();document.querySelector(`[data-gran="${S.gran}"]`)?.focus()}
+ else if(b.dataset.delq){const [pi,qi]=b.dataset.delq.split('|').map(Number),q=C.at(pi).quali.at(qi);C.at(pi).quali.splice(qi,1);logIt(P,`Kriterium entfernt: ${q}`);re();document.getElementById(`cq-${pi}-add`)?.focus()}
+ else if(b.id==='confcrit'){P.ok=true;P.cmsg=P.cmsg||[];if(!P.cmsg.some(m=>m.k==='work')){P.cmsg.push({k:'work',at:stampNow(),h:WORK});logIt(P,'Kunde informiert: Keine Rückfragen, in Bearbeitung')}for(const k in P.cells){const [pi,id]=k.split('|');const x=elig(r,P,+pi).ok.find(y=>y.t.id===id);if(!x||!x.m.full)delete P.cells[k]}P.cells=suggest(r,P,true);logIt(P,'Anforderung bestätigt, KI hat eingeplant');P.tab='plan';re();window.scrollTo(0,0)}
+ else if(b.dataset.cell){const [pi,id,ds]=b.dataset.cell.split('|'),days=ds.split(',').map(Number),ks=days.map(d=>ck(pi,id,d)),rel=ks.some(k=>P.cells[k]==='v');P.exd=P.exd||{};const when=days.length>1?'KW '+kw(days.at(0)):dt(iso(days.at(0)));
+  if(rel){for(const k of ks)if(P.cells[k]==='v'){delete P.cells[k];P.exd[k]=1}const before=new Set(Object.keys(P.cells));P.cells=suggest(r,P,true,new Set(days));const add=[...new Set(Object.keys(P.cells).filter(k=>!before.has(k)).map(k=>nm(k.split('|').at(1))))];logIt(P,`${nm(id)}, ${when}: freigegeben, ${add.length?'KI plant '+add.join(', ')+' ein':'keine Ersatzperson frei'}`)}
+  else{for(const k of ks){P.cells[k]='v';delete P.exd[k]}logIt(P,`${nm(id)}, ${when}: eingeplant`)}
+  re();document.getElementById(b.id)?.focus()}
+ else if(b.dataset.hold||b.dataset.holdrole!==undefined||b.id==='holdall'||b.id==='holdall2'){P.holdUntil=P.holdUntil||in7();moveTo(['v'],'h',(pi,id)=>(!b.dataset.hold||b.dataset.hold===pi+'|'+id)&&(b.dataset.holdrole===undefined||b.dataset.holdrole===pi),'heldAt','Vorabinfo (unverbindlich)');re();document.querySelector('[data-hreply]')?.focus()}
+ else if(b.dataset.hreply==='all'){for(const k in P.cells)if(P.cells[k]==='h')P.cells[k]='r';logIt(P,`Alle Vorgemerkten passen, reserviert bis ${P.holdUntil}`);re()}
+ else if(b.dataset.hreply){const [pi,id,yn]=b.dataset.hreply.split('|');if(yn==='y'){for(const k in P.cells)if(k.startsWith(pi+'|'+id+'|')&&P.cells[k]==='h')P.cells[k]='r';logIt(P,`${nm(id)}: passt, reserviert bis ${P.holdUntil}`);re();document.querySelector('[data-hreply]')?.focus()}else decline(pi,id,'kann nicht')}
+ else if(b.dataset.send||b.dataset.sendrole!==undefined||b.id==='sendall'||b.id==='sendall2'){moveTo(['v','h','r'],'s',(pi,id)=>(!b.dataset.send||b.dataset.send===pi+'|'+id)&&(b.dataset.sendrole===undefined||b.dataset.sendrole===pi),'sentAt','Feste Arbeitsanfrage');re();document.querySelector('[data-reply]')?.focus()}
+ else if(b.dataset.reply==='all'){for(const k in P.cells)if(P.cells[k]==='s')P.cells[k]='b';logIt(P,'Alle fest Angefragten haben zugesagt');re()}
+ else if(b.dataset.reply){const [pi,id,yn]=b.dataset.reply.split('|');if(yn==='y'){for(const k in P.cells)if(k.startsWith(pi+'|'+id+'|')&&P.cells[k]==='s')P.cells[k]='b';logIt(P,`${nm(id)} hat fest zugesagt`);re();document.querySelector('[data-reply]')?.focus()}else decline(pi,id,'hat abgesagt')}
+ else if(b.dataset.rm){const [pi,id]=b.dataset.rm.split('|');for(const k in P.cells)if(k.startsWith(pi+'|'+id+'|'))P.cells[k]='v';decline(pi,id,'entfernt')}
+ else if(b.dataset.plan){const [pi,id]=b.dataset.plan.split('|'),c=C.at(+pi),x=elig(r,P,+pi).ok.find(y=>y.t.id===id);if(!x)return;P.ex[pi]=(P.ex[pi]||[]).filter(i=>i!==id);for(const k in P.exd||{})if(k.startsWith(pi+'|'+id+'|'))delete P.exd[k];
+  const cnt=d=>Object.keys(P.cells).filter(k=>{const [a,,dd]=k.split('|');return a===pi&&+dd===d}).length,free=x.free.filter(d=>!otherRole(P.cells,+pi,id,d)),short=free.filter(d=>cnt(d)<c.anzahl);
+  for(const d of short.length?short:free)P.cells[ck(pi,id,d)]='v';logIt(P,`${nm(id)} von Hand eingeplant`);if(CAND&&D.every(d=>cnt(d)>=c.anzahl))CAND=null;re();document.getElementById('candh')?.focus()}
+ else if(b.id==='redraft'){P.cells=suggest(r,P,false);logIt(P,'Neu geplant');re()}
+ else if(b.id==='sendoffer'){const o=offerOf(r,P),upd=!!P.offer;P.offer={at:stampNow(),net:o.net,valid:in7()};P.holdUntil=P.offer.valid;P.cmsg=P.cmsg||[];
+  P.cmsg.push({k:'offer',at:P.offer.at,h:`<b>${upd?'Aktualisiertes Angebot':'Ihr Angebot ist da.'}</b> ${C.reduce((s,c)=>s+c.anzahl,0)} Personen, ${esc(dt(r.start))} bis ${esc(dt(r.ende||r.start))}, ${fh(o.h)}. ${eur(o.net)} netto zzgl. MwSt., gültig bis ${esc(P.offer.valid)}.<div class="btns"><span>Angebot ansehen</span><span>Annehmen</span></div>`});
+  logIt(P,`${upd?'Aktualisiertes Angebot':'Angebot'} an ${r.contact||'Kunden'} gesendet: ${eur(o.net)} netto`);re();document.querySelector('.offer .pri')?.focus()}
+ else if(b.id==='cacc'){P.offer.acc=stampNow();P.cmsg.push({k:'acc',me:1,at:P.offer.acc,h:'Angebot angenommen'});logIt(P,'Kunde hat das Angebot angenommen');P.tab='commit';re();window.scrollTo(0,0)}
+ else if(b.id==='sendeinsatz'){const conf=C.flatMap((c,pi)=>POOL.map(t=>line(r,P,pi,t)).filter(x=>x&&x.nb)),upd=!!P.einsatz;P.einsatz={at:stampNow(),sig:conf.map(x=>x.t.id+x.nb).join()};P.cmsg.push({k:'done',at:P.einsatz.at,h:`<b>${upd?'Aktualisierte Einsatzbestätigung.':'Einsatz bestätigt.'}</b> ${C.map((c,pi)=>{const n=conf.filter(x=>x.pi===pi).map(x=>esc(x.t.n));return n.length?esc(c.label)+': '+n.join(', '):''}).filter(Boolean).join('. ')}. Start ${esc(dt(r.start))}, ${esc(r.adresse||'')}.<div class="btns"><span>Einsatzbestätigung ansehen</span></div>`});logIt(P,`Einsatzbestätigung an ${r.contact||'Kunden'} gesendet`);re();document.querySelector('.offer .pri')?.focus()}
+}
+function agencyChange(e){
+ const t=e.target,r=reqById(S.sel),P=r&&plan(r.id);if(!P)return;
+ if(t.dataset.cr!==undefined){const c=P.crit.at(+t.dataset.cr),k=t.dataset.k;c[k]=k==='label'?t.value:Math.max(k==='anzahl'?1:0,Math.min(50,+t.value||0));logIt(P,`Kriterium geändert: ${k==='label'?'Berufsprofil '+t.value:k==='anzahl'?'Anzahl '+c.anzahl:c.km?'bis '+c.km+' km':'Entfernung egal'}`);save();renderPlan();document.getElementById(t.id)?.focus()}
+ else if(t.dataset.addq!==undefined&&t.value){const pi=+t.dataset.addq;P.crit.at(pi).quali.push(t.value);logIt(P,`Kriterium ergänzt: ${t.value}`);save();renderPlan();document.getElementById(`cq-${pi}-add`)?.focus()}
+ else if(t.dataset.cost){S.cost[t.dataset.cost]=Math.max(0,Math.min(50,+t.value||0));logIt(P,'Kostenannahmen geändert');save();renderPlan();const el=document.getElementById(t.id);el?.closest('details')?.setAttribute('open','');el?.focus()}
+}
+function render(){renderTabs();const v=view(),h=HEAD[VIEWS[v]?v:'form'];document.getElementById('h1').textContent=h.at(0);document.getElementById('lead').textContent=h.at(1);
+ if(v==='posteingang')renderInbox();else if(v==='plan')renderPlan();else{renderForm();renderSide()}}
+function refreshMiss(){
+ const k=cur(),miss=new Set(check(k).out.filter(x=>x.kind==='req').flatMap(x=>[x.f,...(x.also||[])]));
+ for(const el of document.querySelectorAll('[data-pf],[data-pqbox]')){const key=el.dataset.pf?`pos-${el.dataset.p}-${el.dataset.pf}`:`pos-${el.dataset.pqbox}-quali`;el.closest('.f')?.classList.toggle('miss',miss.has(key))}
+ for(const f of allFields(k)){if(f.t==='pos')continue;const el=document.getElementById(`${k}-${f.id}`)||document.getElementById(`${k}-${f.id}-l`);const box=el&&(el.closest('.f'));if(box)box.classList.toggle('miss',miss.has(f.id))}
+}
+const fc=document.getElementById('formcard'),side=document.getElementById('side');
+fc.addEventListener('change',e=>{if(isAgency())agencyChange(e)});
+side.addEventListener('change',e=>{if(isAgency())agencyChange(e)});
+fc.addEventListener('input',e=>{
+ if(isAgency())return;
+ const k=cur(),t=e.target,d=S.data[k];
+ if(t.dataset.e){const f=FORMS[k].secs.at(+t.dataset.s).f.at(+t.dataset.i);
+  if(t.dataset.e==='l')f.l=t.value;else if(t.dataset.e==='cat'){f.cat=f.cat||{};f.cat[t.dataset.c]=t.value.split('\n').map(l=>{const [r,q]=l.split('|');return {r:(r||'').trim(),q:(q||'').split(',').map(x=>x.trim()).filter(Boolean)}}).filter(x=>x.r)}
+  else if(t.dataset.e==='qo')f.qo=t.value.split('\n').map(x=>x.trim()).filter(Boolean);else if(t.dataset.e==='qreq')f.qreq=t.checked?1:0;
+  else if(t.dataset.e==='o')f.o=t.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  else if(t.dataset.e==='req')f.req=t.checked?1:0;else if(t.dataset.e==='show'){f.hide=!t.checked;t.closest('.ed').classList.toggle('off',f.hide)}
+  save();return}
+ if(t.dataset.pf){const p=d.pos.at(+t.dataset.p);p[t.dataset.pf]=t.value;
+  if(t.dataset.pf==='beruf'){p.rolle='';p.rolleText='';p.berufText='';applyRoleE(k,p)}if(t.dataset.pf==='rolle')applyRoleE(k,p);
+  save();if(['beruf','rolle'].includes(t.dataset.pf)){renderForm();renderSide();document.getElementById(t.id)?.focus()}else{renderSide();refreshMiss()}return}
+ if(t.dataset.pq!==undefined){const p=d.pos.at(+t.dataset.pq),a=new Set(p.quali||[]);t.checked?a.add(t.value):a.delete(t.value);p.quali=[...a];save();renderSide();refreshMiss();return}
+ if(t.dataset.id){d[t.dataset.id]=t.value;if(t.dataset.id==='beruf'){d.rolle='';applyRole(k)}if(t.dataset.id==='rolle')applyRole(k);if(FORMS[k].secs.some(s=>s.f.some(f=>f.showIf&&f.showIf.f===t.dataset.id))){save();renderForm();renderSide();document.getElementById(t.id)?.focus();return}}
+ else if(t.dataset.chip){const a=new Set(d[t.dataset.chip]||[]);t.checked?a.add(t.value):a.delete(t.value);d[t.dataset.chip]=[...a]}
+ else if(t.dataset.fi!==undefined){const x=d.features.at(+t.dataset.fi);if(x)x[t.dataset.ff]=t.value}
+ save();renderSide();refreshMiss();
+});
+fc.addEventListener('click',e=>{
+ if(e.target.dataset.nav){location.hash=e.target.dataset.nav;return}
+ if(isAgency()){agencyClick(e);return}
+ const k=cur(),t=e.target,op=t.closest('[data-open]');
+ if(op){OPEN=+op.dataset.open;renderForm();document.getElementById(`${k}-pos-${OPEN}-beruf`)?.focus();return}
+ if(t.id==='addpos'){S.data[k].pos.push(blankPos());OPEN=S.data[k].pos.length-1;save();renderForm();renderSide();document.getElementById(`${k}-pos-${OPEN}-beruf`)?.focus();return}
+ if(t.dataset.delpos!==undefined){S.data[k].pos.splice(+t.dataset.delpos,1);OPEN=Math.max(0,Math.min(OPEN,S.data[k].pos.length-1));save();renderForm();renderSide();return}
+ if(t.id==='mode'){EDIT=!EDIT;renderForm();renderSide();document.getElementById('mode')?.focus()}
+ else if(t.id==='restore'){FORMS[k]=clone(DEF[k]);save();render()}
+ else if(t.dataset.add!==undefined){const ty=fc.querySelector(`[data-addt="${t.dataset.add}"]`).value,sec=FORMS[k].secs.at(+t.dataset.add);const f={id:'c'+Date.now().toString(36),l:'Neue Frage',t:ty,custom:1,full:1};if(['sel','chips','chipsplus'].includes(ty))f.o=['Option 1','Option 2'];sec.f.push(f);save();renderForm();const el=document.getElementById(`e-${t.dataset.add}-${sec.f.length-1}`);el?.focus();el?.select()}
+ else if(t.dataset.rm){FORMS[k].secs.at(+t.dataset.s).f.splice(+t.dataset.i,1);save();renderForm()}
+ else if(t.id==='addfeat'){S.data.it.features.push({n:'',d:'',k:'M',a:'',q:''});save();renderForm();renderSide();const i=S.data.it.features.length-1;document.getElementById(`ft-n-${i}`)?.focus()}
+ else if(t.dataset.del!==undefined){S.data.it.features.splice(+t.dataset.del,1);save();renderForm();renderSide()}
+ else if(t.id==='clear'){const blank={};for(const f of allFields(k)){blank[f.id]=f.t==='pos'?[blankPos()]:['chips','chipsplus','feat'].includes(f.t)?[]:'';if(f.t==='chipsplus')blank[f.id+'Text']=''}S.data[k]=blank;S.conf[k]=null;S.sent[k]=null;save();render()}
+ else if(t.id==='sample'){S.data[k]=clone(SAMPLE[k]);S.conf[k]=null;S.sent[k]=null;save();render()}
+});
+side.addEventListener('click',e=>{
+ if(e.target.dataset.nav){location.hash=e.target.dataset.nav;return}
+ if(isAgency()){agencyClick(e);return}
+ const k=cur(),t=e.target;
+ if(t.dataset.sugr){const p=S.data[k].pos.at(+t.dataset.pi);p.beruf=t.dataset.sugb;p.rolle=t.dataset.sugr;p.rolleText='';applyRoleE(k,p);OPEN=+t.dataset.pi;save();renderForm();renderSide();document.getElementById(`${k}-pos-${OPEN}-rolle`)?.focus()}
+ else if(t.dataset.go&&t.dataset.pi!==undefined){OPEN=+t.dataset.pi;renderForm();const box=document.getElementById(`${k}-pos-${OPEN}`);box?.scrollIntoView({block:'center'});(box?.querySelector('.miss input,.miss select')||box?.querySelector('select'))?.focus({preventScroll:true})}
+ else if(t.id==='send'){S.sent[k]={v:S.conf[k].v,at:stampNow(),snap:clone(S.data[k])};delete S.plans[k];save();renderSide();document.querySelector('.side .go')?.focus()}
+ else if(t.id==='confirm'){const now=new Date(),p=n=>String(n).padStart(2,'0');S.conf[k]={v:(S.conf[k]?.v||0)+1,at:`${p(now.getDate())}.${p(now.getMonth()+1)}.${now.getFullYear()}, ${p(now.getHours())}:${p(now.getMinutes())}`,text:summary(k)};save();renderSide()}
+ else if(t.dataset.go){const el=document.getElementById(`${k}-${t.dataset.go}`)||document.getElementById(`${k}-${t.dataset.go}-l`);if(el){el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const inp=el.matches('input,select,textarea')?el:el.querySelector('input,select,textarea')||el.parentElement.querySelector('input');inp?.focus({preventScroll:true})}}
+ else if(t.id==='copy'){navigator.clipboard.writeText(document.getElementById('json').textContent).then(()=>{t.textContent='Kopiert'},()=>{t.textContent='Kopieren nicht möglich'})}
+});
+addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>

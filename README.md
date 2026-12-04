@@ -20,4 +20,16 @@ Preisbaukasten, Planung, Einsatz, Stunden und Rechnung in einem Ablauf – für 
 
 Mit GitHub Pages (Settings → Pages → Branch `main`, Ordner `/`) ist der Prototyp unter `https://anitsirhc.github.io/Stundenwerk/` erreichbar.
 
+## Personaldienstleister: Anfrage bis Einsatzbestätigung
+
+`ablauf.html` zeigt den Ablauf für Zeitarbeit und Agenturen: Der Kunde stellt eine Anfrage per Formular, die Agentur plant im Posteingang und Einsatzplan in fünf Schritten:
+
+1. **Anforderung** – KI-Auszug der Rollen und Qualifikationen prüfen und bestätigen.
+2. **Planung** – KI plant passendes Personal, unverbindliche Vorabinfo per WhatsApp („Passt“ reserviert bis Angebotsablauf).
+3. **Angebot** – nach Rollen und Stunden, ohne Namen; interne Kalkulation daneben. Der Kunde nimmt an.
+4. **Zusagen** – verbindliche Arbeitsanfrage an die Mitarbeiter; grün erst nach Zusage, bei Absage plant die KI Ersatz.
+5. **Einsatzbestätigung** – an den Kunden, mit Namen (AÜG).
+
+Der Kunde sieht: Anfrage erhalten → In Bearbeitung → Angebot erhalten → Angebot angenommen → Einsatz bestätigt.
+
 Alle Firmen, Personen und Beträge im Prototyp sind erfunden.
