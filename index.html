@@ -464,7 +464,7 @@ function customerMsgs(){
   S.cust.forEach(e=>{
     if(e==='sum'){
       m.push({who:'me', t:'11:29', text:'Kurzfassung zeigen'});
-      m.push({who:'bot', t:'11:29', text:'📋 Kurzfassung der wichtigsten Bedingungen:\n\n'+terms().map(t=>'• '+t).join('\n')+'\n\n⚠️ Diese Kurzfassung wurde mit KI erstellt und ist nicht verbindlich. Verbindlich ist nur das Angebot. Bitte öffnen Sie es über den Link, bevor Sie annehmen.',
+      m.push({who:'bot', t:'11:29', text:'⚠️ Wichtig: Rechtlich verbindlich ist nur das Angebot als PDF, nicht diese Kurzfassung. Sie wurde mit KI erstellt und kann Fehler enthalten.\n\n📋 Kurzfassung der wichtigsten Bedingungen:\n\n'+terms().map(t=>'• '+t).join('\n')+'\n\nBitte lesen Sie das PDF über den Link, bevor Sie annehmen.',
         buttons:[['PDF öffnen','pdf',true,'url']], live:s===1&&!has('pdf')});
     } else if(e==='pdf'){
       m.push({who:'bot', t:'11:31', text:'Danke! Bevor Sie annehmen, gehe ich kurz '+(KP.length===1?'einen wichtigen Punkt':'die '+KP.length+' wichtigsten Punkte')+' mit Ihnen durch.'});
@@ -625,8 +625,9 @@ function flowHTML(){
     ${rowsHTML(C.rows,OT)}
     <div class="terms">
       <div class="cardhead"><b>Kurzfassung der Bedingungen für die Kundin</b>${S.sumOk||s>0?'<span class="pill ok">Vom Büro geprüft</span>':'<span class="pill warn">KI-Entwurf, bitte prüfen</span>'}</div>
+      <div class="source">Steht für die Kundin <b>vor</b> den Punkten: „⚠️ Wichtig: Rechtlich verbindlich ist nur das Angebot als PDF, nicht diese Kurzfassung. Sie wurde mit KI erstellt und kann Fehler enthalten.“</div>
       <ul>${terms().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-      <div class="source">Von der KI erstellt aus AGB und Angebotstext (Abschnitte 4–7). Die Kundin sieht dazu den Hinweis: „Mit KI erstellt, nicht verbindlich. Verbindlich ist nur das PDF.“</div>
+      <div class="source">Von der KI erstellt aus AGB und Angebotstext (Abschnitte 4–7).</div>
     </div>
     ${s===0?cfgHTML():''}
     ${s>=1?`<div class="terms">
