@@ -32,4 +32,16 @@ Mit GitHub Pages (Settings → Pages → Branch `main`, Ordner `/`) ist der Prot
 
 Der Kunde sieht: Anfrage erhalten → In Bearbeitung → Angebot erhalten → Angebot angenommen → Einsatz bestätigt.
 
+## Backlog und Roadmap
+
+**Standard-Ablauf (Basis für die Entwicklung):** Der oben beschriebene Ablauf in fünf Schritten – Anforderung → Planung → Angebot → Zusagen → Einsatzbestätigung – ist der Standard, den wir bauen. Neue Funktionen setzen auf diesem Ablauf auf.
+
+**Roadmap: Prozesse anpassbar machen.** Agenturen sollen ihre Abläufe selbst gestalten können, zum Beispiel:
+
+- Schritte hinzufügen, entfernen, umbenennen oder neu anordnen
+- einzelne Schritte ein- oder ausschalten (z. B. die unverbindliche Vorabinfo)
+- Statusnachrichten an Kunden und Mitarbeiter bearbeiten
+
+Rechtlich nötige Schritte bleiben fest, z. B. das Angebot vor der verbindlichen Arbeitsanfrage und die Nennung der Mitarbeiter vor dem Einsatz (AÜG).
+
 Alle Firmen, Personen und Beträge im Prototyp sind erfunden.
