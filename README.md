@@ -20,7 +20,7 @@ Preisbaukasten, Planung, Einsatz, Stunden und Rechnung in einem Ablauf – für 
 
 `index.html` im Browser öffnen. Die Leiste oben sagt jeweils, was als Nächstes zu klicken ist; „Demo neu starten“ setzt alles zurück.
 
-Mit GitHub Pages (Settings → Pages → Branch `main`, Ordner `/`) ist der Prototyp unter `https://anitsirhc.github.io/Stundenwerk/` erreichbar.
+Mit GitHub Pages (Settings → Pages → Branch `main`, Ordner `/`) ist der Prototyp unter `https://anitsirhc.github.io/Quowerk/` erreichbar.
 
 ## Personaldienstleister: Anfrage bis Einsatzbestätigung
 
