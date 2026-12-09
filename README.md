@@ -46,4 +46,12 @@ Der Kunde sieht: Anfrage erhalten → In Bearbeitung → Angebot erhalten → An
 
 Pflichtschritte bleiben fest: die Nennung der Mitarbeiter vor dem Einsatz (AÜG, rechtlich noch zu prüfen) und die Schritte, die Planung, Angebot und Rechnung brauchen.
 
+**Backlog: Übergabe bei Ausfall (z. B. Krankheit).** Fällt eine Disponentin oder ein Projektleiter aus, soll eine Vertretung jeden Vorgang sofort lesen und weiterführen können:
+
+- **Übergabe-Ansicht pro Vorgang:** Stand im Ablauf, nächster Schritt, offene Antworten (Kunde und Mitarbeiter), Zusagen an den Kunden, Fristen (Angebot gültig bis, Vormerkung bis, Einsatzbeginn).
+- **KI-Kurzfassung** aus Verlauf, Nachrichten und Änderungsprotokoll – nur aus dem, was im System steht; der Mensch prüft.
+- **Zuständigkeit übertragen** mit einem Klick, einzeln oder alle Vorgänge einer Person; Vertretung wird im Protokoll vermerkt.
+- **Kunde und Mitarbeiter** erhalten optional eine kurze Nachricht mit der neuen Ansprechperson.
+- **Ohne Gesundheitsdaten:** Der Grund des Ausfalls wird nicht gespeichert, nur „vertreten durch“.
+
 Alle Firmen, Personen und Beträge im Prototyp sind erfunden.
