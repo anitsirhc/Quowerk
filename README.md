@@ -1,4 +1,6 @@
-# Stundenwerk
+# Quowerk
+
+*Früher Arbeitsname „Stundenwerk“. Module heißen schlicht Quowerk Anfrage, Quowerk Einsatz, Quowerk Stunden, Quowerk Rechnung und Quowerk Preise.*
 
 Preisbaukasten, Planung, Einsatz, Stunden und Rechnung in einem Ablauf – für kleine Handwerks- und Außendienstbetriebe in DACH. Mitarbeiter und Kunden nutzen nur WhatsApp, das Büro eine Web-Ansicht.
 
