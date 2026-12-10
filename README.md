@@ -46,6 +46,14 @@ Der Kunde sieht: Anfrage erhalten → In Bearbeitung → Angebot erhalten → An
 
 Pflichtschritte bleiben fest: die Nennung der Mitarbeiter vor dem Einsatz (AÜG, rechtlich noch zu prüfen) und die Schritte, die Planung, Angebot und Rechnung brauchen.
 
+**Backlog: KI und Datenverarbeitung in der EU.**
+
+- **Angebotszusammenfassung ohne KI:** Die WhatsApp-Kurzfassung des Angebots wird direkt aus den strukturierten Angebotsdaten erzeugt (Positionen, Stunden, Satz, Summe, Gültigkeit) – kein Auslesen des PDFs nötig. Das PDF bleibt das verbindliche Dokument.
+- **KI erst dort, wo Daten unstrukturiert sind:** Freitext-Anfragen, PDFs oder E-Mails von Kunden in Rollen und Termine übersetzen, Sprachnachrichten von Mitarbeitern auswerten.
+- **Verarbeitung in der EU:** Claude über Google Cloud Vertex AI (Region „eu“) oder Amazon Bedrock in Frankfurt. Die direkte Anthropic-API bietet derzeit keine reine EU-Verarbeitung.
+- **Pflichten:** Auftragsverarbeitungsvertrag mit Google bzw. AWS, Nennung als Unterauftragsverarbeiter in der Datenschutzerklärung, nur nötige Daten senden (keine Gesundheitsdaten, keine Leistungsbewertung von Mitarbeitern).
+- **Offen:** Falls Kunden rein europäische Anbieter verlangen, europäische KI-Anbieter prüfen.
+
 **Backlog: Übergabe bei Ausfall (z. B. Krankheit).** Fällt eine Disponentin oder ein Projektleiter aus, soll eine Vertretung jeden Vorgang sofort lesen und weiterführen können:
 
 - **Übergabe-Ansicht pro Vorgang:** Stand im Ablauf, nächster Schritt, offene Antworten (Kunde und Mitarbeiter), Zusagen an den Kunden, Fristen (Angebot gültig bis, Vormerkung bis, Einsatzbeginn).
